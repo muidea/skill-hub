@@ -6,10 +6,10 @@
     <title>Skill-Hub | AI 技能生命周期管理工具</title>
     <meta
       name="description"
-      content="Skill-Hub 是面向 AI 时代开发者的技能生命周期管理工具，用 Git 管理 Prompt/Script，支持多仓库、跨工具分发、闭环反馈与本地 Web UI。"
+      content="Skill-Hub 是面向 AI 编程工具的技能生命周期管理工具，用 Git 管理 Prompt/Script，支持多仓库、项目与本机全局分发、安全闭环反馈、Agent JSON 自动化与本地 Web UI。"
     >
     <meta name="author" content="rangh">
-    <meta name="version" content="official-site v1.0.0">
+    <meta name="version" content="official-site v2.0.0">
     <meta name="theme-color" content="#f7f9fc">
     <link rel="stylesheet" href="./styles.css">
   </head>
@@ -20,79 +20,153 @@
         <span>Skill-Hub</span>
       </a>
       <nav class="main-nav" aria-label="主导航">
-        <a href="#value">价值</a>
+        <a href="#start">快速开始</a>
+        <a href="#value">核心能力</a>
         <a href="#workflow">工作流</a>
         <a href="#webui">Web UI</a>
-        <a href="#start">开始使用</a>
       </nav>
-      <a class="header-action" href="https://github.com/muidea/skill-hub" target="_blank" rel="noreferrer">
-        GitHub
-      </a>
+      <div class="header-links">
+        <a
+          class="header-secondary"
+          href="https://github.com/muidea/skill-hub/blob/master/README.en.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          English
+        </a>
+        <a class="header-action" href="https://github.com/muidea/skill-hub" target="_blank" rel="noreferrer">
+          GitHub
+        </a>
+      </div>
     </header>
 
     <main id="top">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="hero-content">
-          <p class="eyebrow">Prompt / Script / Agent Skill</p>
-          <h1 id="hero-title">Skill-Hub</h1>
-          <p class="hero-lead">
-            面向 AI 时代开发者的技能生命周期管理工具。用 Git 管理可复用的 Prompt 与脚本，
-            在项目中启用、分发、验证，并把真实修改反馈回技能仓库。
-          </p>
-          <div class="hero-actions" aria-label="快速操作">
-            <a class="button primary" href="#start">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12h12.2l-4.6-4.6L14 6l7 7-7 7-1.4-1.4 4.6-4.6H5v-2z"></path>
-              </svg>
-              快速开始
-            </a>
-            <a class="button secondary" href="#architecture">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 4h16v4H4V4zm0 6h7v10H4V10zm9 0h7v10h-7V10z"></path>
-              </svg>
-              查看架构
-            </a>
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow">v0.14.2 · Prompt / Script / Agent Skill</p>
+              <h1 id="hero-title">Skill-Hub</h1>
+              <p class="hero-lead">
+                面向 AI 编程工具的技能生命周期管理工具。用 Git 管理可复用的 Prompt、脚本与工作流说明，
+                一键分发到项目 <code>.agents/skills/</code> 或本机全局目录，并安全闭环反馈回仓库。
+              </p>
+              <div class="hero-actions" aria-label="快速操作">
+                <a class="button primary" href="#start">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h12.2l-4.6-4.6L14 6l7 7-7 7-1.4-1.4 4.6-4.6H5v-2z"></path>
+                  </svg>
+                  3 步快速开始
+                </a>
+                <a class="button secondary" href="#architecture">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 4h16v4H4V4zm0 6h7v10H4V10zm9 0h7v10h-7V10z"></path>
+                  </svg>
+                  查看架构
+                </a>
+              </div>
+              <dl class="hero-stats" aria-label="Skill-Hub 能力摘要">
+                <div>
+                  <dt>多仓库</dt>
+                  <dd>个人、社区、官方仓库并行同步与归档</dd>
+                </div>
+                <div>
+                  <dt>项目与全局</dt>
+                  <dd>支持项目工作区及 Codex / OpenCode / Claude / AGY</dd>
+                </div>
+                <div>
+                  <dt>CLI + Web UI</dt>
+                  <dd>支持 <code>--json</code> 与 <code>skill-hubd</code> 控制台</dd>
+                </div>
+              </dl>
+            </div>
+
+            <figure class="hero-demo">
+              <div class="hero-demo-frame">
+                <img src="./images/demo.gif" alt="Skill-Hub 10 秒快速开始终端演示">
+              </div>
+              <figcaption>10 秒主流程：init → create → status</figcaption>
+            </figure>
           </div>
-          <dl class="hero-stats" aria-label="Skill-Hub 能力摘要">
-            <div>
-              <dt>多仓库</dt>
-              <dd>个人、社区、官方仓库并行管理</dd>
-            </div>
-            <div>
-              <dt>闭环反馈</dt>
-              <dd>项目修改可回流到默认仓库</dd>
-            </div>
-            <div>
-              <dt>双模式</dt>
-              <dd>CLI 与本地 Web UI 同源协作</dd>
-            </div>
-          </dl>
         </div>
       </section>
 
       <section class="intro-band" aria-label="产品定位">
         <div class="section-inner intro-grid">
           <p>
-            Skill-Hub 把散落在本地文件、聊天记录、工具配置里的 AI 指令，整理成可版本化、
-            可分发、可验证、可反馈的工程资产。
+            Skill-Hub 把散落在本地目录、聊天记录和各类 AI 工具配置里的指令资产，
+            收敛为可版本化、可分发、可审计、可安全回流的工程工作流。
           </p>
           <div class="quick-links" aria-label="资源链接">
-            <a href="../skill-hub-intro.md">介绍稿</a>
-            <a href="../articles/2026-03/05-skill-hub-get-started.md">上手文章</a>
+            <a href="https://github.com/muidea/skill-hub/blob/master/README.md" target="_blank" rel="noreferrer">README (中文)</a>
+            <a href="https://github.com/muidea/skill-hub/blob/master/README.en.md" target="_blank" rel="noreferrer">English</a>
+            <a href="https://github.com/muidea/skill-hub/blob/master/INSTALLATION.md" target="_blank" rel="noreferrer">安装指南</a>
             <a href="https://github.com/muidea/skill-hub/releases" target="_blank" rel="noreferrer">Releases</a>
           </div>
         </div>
       </section>
 
-      <section class="section" id="value" aria-labelledby="value-title">
+      <section class="section" id="start" aria-labelledby="start-title">
+        <div class="section-inner start-layout">
+          <div class="start-copy">
+            <div class="section-heading compact">
+              <p class="eyebrow">Quick Start</p>
+              <h2 id="start-title">3 步跑通首个受管技能</h2>
+              <p>
+                零外部依赖：安装 CLI、在当前项目初始化并创建首个 skill，立即看到受管状态；
+                已有远程 Git 仓库可直接执行 <code>skill-hub init &lt;git-url&gt;</code>。
+              </p>
+            </div>
+
+            <div class="result-panel" aria-label="skill-hub status 首次结果示例">
+              <div class="result-header">
+                <span>首次结果 · skill-hub status</span>
+                <code>~/my-project</code>
+              </div>
+              <pre class="result-block">检查技能状态...
+项目路径: ~/my-project
+启用技能数: 1
+
+=== 技能状态 ===
+ID             本地版本    状态
+-------------------------
+my-first-skill 1.0.0   ⚠️ modified</pre>
+            </div>
+          </div>
+
+          <div class="code-panel" aria-label="Skill-Hub 快速开始命令">
+            <div class="code-tabs" role="tablist" aria-label="命令示例">
+              <button class="code-tab active" type="button" role="tab" aria-selected="true" data-code="quickstart">快速开始</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code="multirepo">多仓库与全局</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code="agent">Agent JSON</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code="service">本地服务</button>
+            </div>
+            <pre class="code-block" tabindex="0"><code id="code-sample"># 1. 安装
+curl -s https://raw.githubusercontent.com/muidea/skill-hub/master/scripts/install-latest.sh | bash
+
+# 2. 在项目目录初始化并创建首个 skill
+skill-hub init && skill-hub create my-first-skill --description "Project coding guidelines"
+
+# 3. 查看托管状态（首次结果）
+skill-hub status</code></pre>
+            <button class="copy-button" type="button" data-copy-target="code-sample">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V7zm3-1a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6zM7 10a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-1h-4a3 3 0 0 1-3-3v-3H7z"></path>
+              </svg>
+              <span class="copy-label">复制</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section muted" id="value" aria-labelledby="value-title">
         <div class="section-inner">
           <div class="section-heading">
-            <p class="eyebrow">Why Skill-Hub</p>
+            <p class="eyebrow">Core Capabilities</p>
             <h2 id="value-title">把 AI 技能变成团队可维护的资产</h2>
             <p>
-              它首先是一个 CLI，也可以作为本地服务运行。两种模式共享同一套仓库、
-              状态与校验逻辑，让个人实践和团队协作都能逐步规范化。
+              围绕 Git 仓库、受管状态与双进程架构构建，让个人沉淀、团队共享与 Agent 自动化共享同一套规范。
             </p>
           </div>
           <div class="feature-grid">
@@ -102,8 +176,8 @@
                   <path d="M7 3a4 4 0 0 0-1 7.87V13a4 4 0 0 0 4 4h4.13A4 4 0 1 0 18 14V6.87A4 4 0 1 0 16 7v7a3.99 3.99 0 0 0-1.87 1H10a2 2 0 0 1-2-2v-2.13A4 4 0 0 0 7 3zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm11 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 11a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"></path>
                 </svg>
               </span>
-              <h3>Git 为中心</h3>
-              <p>技能存储在 Git 仓库中，保留版本历史、差异对比和回滚能力。</p>
+              <h3>Git 为中心与多仓库</h3>
+              <p>同时维护个人、社区与官方仓库，支持查看、搜索、同步及切换默认归档仓库。</p>
             </article>
             <article class="feature-card">
               <span class="icon-shell accent-green">
@@ -111,67 +185,67 @@
                   <path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"></path>
                 </svg>
               </span>
-              <h3>多仓库架构</h3>
-              <p>同时管理个人、社区、官方技能仓库，按来源启用和同步。</p>
+              <h3>项目与本机全局分发</h3>
+              <p>项目内统一应用到 <code>.agents/skills/</code>，并通过 <code>--global</code> 同步至 Codex、OpenCode、Claude、AGY。</p>
             </article>
             <article class="feature-card">
               <span class="icon-shell accent-amber">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M13 3 4 14h7l-1 7 10-12h-7l1-6z"></path>
+                  <path d="M12 5a7 7 0 0 1 6.32 4H16l4 4 4-4h-3.54A9 9 0 1 0 21 15h-2.07A7 7 0 1 1 12 5z"></path>
                 </svg>
               </span>
-              <h3>一键分发</h3>
-              <p>在项目中启用技能后，统一应用到 `.agents/skills/` 工作区。</p>
+              <h3>状态感知与安全反馈</h3>
+              <p><code>status</code> 与 <code>pull</code> 精确识别漂移与冲突；<code>feedback</code> 会阻断旧副本覆盖高版本仓库。</p>
             </article>
             <article class="feature-card">
               <span class="icon-shell accent-coral">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 5a7 7 0 0 1 6.32 4H16l4 4 4-4h-3.54A9 9 0 1 0 21 15h-2.07A7 7 0 1 1 12 5z"></path>
+                  <path d="M13 3 4 14h7l-1 7 10-12h-7l1-6z"></path>
                 </svg>
               </span>
-              <h3>闭环反馈</h3>
-              <p>项目中的手动调优可以通过 `feedback` 归档回默认仓库。</p>
+              <h3>Agent 自动化与工程审计</h3>
+              <p>全量支持 <code>--json</code> 合同、幂等项目登记回执、<code>dedupe</code> / <code>lint</code> 审计与 <code>upgrade</code> 自升级。</p>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="section muted" id="workflow" aria-labelledby="workflow-title">
+      <section class="section" id="workflow" aria-labelledby="workflow-title">
         <div class="section-inner two-column">
           <div class="section-heading compact">
             <p class="eyebrow">Workflow</p>
             <h2 id="workflow-title">从发现到反馈，一条完整链路</h2>
             <p>
-              Skill-Hub 的核心流程围绕项目本地工作区和全局技能仓库展开。
-              每一步都可以先预览、再执行，适合个人使用，也适合自动化脚本接入。
+              核心流程围绕 <code>~/.skill-hub/</code> 与项目工作区展开。
+              每一步都支持 <code>--dry-run</code> 预览、<code>--pattern</code> 精准过滤与 <code>--json</code> 自动化调用。
             </p>
           </div>
           <div class="timeline" aria-label="Skill-Hub 工作流">
             <article>
               <span>01</span>
-              <h3>初始化仓库</h3>
-              <p>`skill-hub init` 创建 `~/.skill-hub/`，配置默认仓库与索引。</p>
+              <h3>初始化工作区</h3>
+              <p><code>skill-hub init</code> 创建 <code>~/.skill-hub/</code>（可选克隆远程仓库），配置默认仓库与索引。</p>
             </article>
             <article>
               <span>02</span>
-              <h3>发现并启用技能</h3>
-              <p>`list`、`search`、`use` 帮你选择合适技能，并写入项目状态。</p>
+              <h3>创建或启用技能</h3>
+              <p>本地使用 <code>create</code> / <code>register</code> 起步，或通过 <code>list</code>、<code>search</code>、<code>use</code> 选用仓库技能。</p>
             </article>
             <article>
               <span>03</span>
-              <h3>应用到项目</h3>
-              <p>`apply --dry-run` 先预览，再分发到项目 `.agents/skills/`。</p>
+              <h3>分发与状态核对</h3>
+              <p><code>apply</code> 分发到 <code>.agents/skills/</code> 或本机全局目录，<code>status</code> 持续跟踪本地与远端差异。</p>
             </article>
             <article>
               <span>04</span>
-              <h3>验证与反馈</h3>
-              <p>`validate`、`status`、`feedback` 把真实改动沉淀为下一版技能。</p>
+              <h3>验证、审计与反馈</h3>
+              <p><code>validate</code>、<code>lint</code>、<code>dedupe</code> 把关质量，<code>feedback</code> 与 <code>push</code> 让改进回流默认仓库。</p>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="section" id="architecture" aria-labelledby="architecture-title">
+      <section class="section muted" id="architecture" aria-labelledby="architecture-title">
         <div class="section-inner architecture">
           <div class="section-heading">
             <p class="eyebrow">Architecture</p>
@@ -180,7 +254,7 @@
           <div class="architecture-map" aria-label="Skill-Hub 架构图">
             <div class="map-node repository">
               <strong>~/.skill-hub/</strong>
-              <span>多仓库配置、默认仓库、索引、缓存、全局状态</span>
+              <span>多仓库配置、默认归档仓库、索引缓存、项目登记回执与全局状态</span>
             </div>
             <div class="map-connector" aria-hidden="true">
               <svg viewBox="0 0 260 70">
@@ -191,18 +265,19 @@
             </div>
             <div class="map-node workspace">
               <strong>&lt;project&gt;/.agents/skills/</strong>
-              <span>项目实际启用的技能内容与本地修改</span>
+              <span>项目实际启用的技能副本、本地调优改动与工具无关目录</span>
             </div>
           </div>
           <div class="command-strip" aria-label="核心命令分组">
-            <span>repo add</span>
+            <span>repo</span>
             <span>list</span>
             <span>use</span>
             <span>apply</span>
             <span>status</span>
             <span>feedback</span>
             <span>validate</span>
-            <span>serve</span>
+            <span>upgrade</span>
+            <span>skill-hubd</span>
           </div>
         </div>
       </section>
@@ -210,94 +285,67 @@
       <section class="section dark" id="webui" aria-labelledby="webui-title">
         <div class="section-inner webui-layout">
           <div class="webui-copy">
-            <p class="eyebrow">Local Web UI</p>
-            <h2 id="webui-title">CLI 之外，也可以用本地管理界面</h2>
+            <p class="eyebrow">Local Daemon &amp; Web UI</p>
+            <h2 id="webui-title">CLI 之外，也提供独立 daemon 与管理界面</h2>
             <p>
-              `skill-hub serve` 托管本机 `~/.skill-hub/`，提供本地 HTTP API 和 Web UI。
-              CLI 在检测到本地服务可用时优先桥接服务，不可用时回退到本地执行。
+              <code>skill-hubd</code> 默认监听 <code>http://127.0.0.1:5525</code>，提供只读技能目录（<code>/</code>）与管理端控制台（<code>/admin.html</code>）。
+              CLI 在检测到本地服务可用时自动桥接执行，不可用时无缝回退本地模式。
             </p>
             <ul class="check-list">
-              <li>仓库管理：添加、同步、启用、禁用、设置默认仓库</li>
-              <li>技能查看：按仓库筛选技能，查看元数据与项目状态</li>
-              <li>项目操作：执行 `use`、`apply`、`feedback` 等常用动作</li>
-              <li>安全边界：默认 loopback 监听，远端推送可用密钥保护</li>
+              <li>仓库管理：新增、同步、启用/禁用、切换默认归档仓库</li>
+              <li>项目工作区：查看项目登记技能、<code>status</code> 状态摘要与演习/应用操作</li>
+              <li>服务托管：在 Linux 上通过 <code>skill-hubd service install --port 5525</code> 注册 systemd 用户单元</li>
+              <li>安全边界：默认 loopback 监听，远端推送需显式配置密钥保护</li>
             </ul>
           </div>
           <figure class="webui-shot">
-            <img src="./images/webui.png" alt="Skill-Hub 本地 Web UI 的技能目录页面截图">
-            <figcaption>本地 Web UI：技能目录与仓库筛选视图</figcaption>
+            <img src="./images/webui.png" alt="Skill-Hub 本地 Web UI 管理端界面截图">
+            <figcaption>本地 Web UI：仓库管理与项目工作区状态视图</figcaption>
           </figure>
         </div>
       </section>
 
-      <section class="section" id="start" aria-labelledby="start-title">
-        <div class="section-inner start-layout">
-          <div class="section-heading compact">
-            <p class="eyebrow">Quick Start</p>
-            <h2 id="start-title">几条命令建立你的技能工作流</h2>
-            <p>使用一键脚本安装，初始化后即可添加仓库、启用技能并应用到项目。</p>
-          </div>
-          <div class="code-panel" aria-label="Skill-Hub 快速开始命令">
-            <div class="code-tabs" role="tablist" aria-label="命令示例">
-              <button class="code-tab active" type="button" role="tab" aria-selected="true" data-code="install">安装</button>
-              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code="daily">日常使用</button>
-              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code="service">服务模式</button>
-            </div>
-            <pre class="code-block" tabindex="0"><code id="code-sample">curl -s https://raw.githubusercontent.com/muidea/skill-hub/master/scripts/install-latest.sh | bash
-
-skill-hub --version
-skill-hub init</code></pre>
-            <button class="copy-button" type="button" data-copy-target="code-sample">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V7zm3-1a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6zM7 10a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-1h-4a3 3 0 0 1-3-3v-3H7z"></path>
-              </svg>
-              复制
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section class="section muted" aria-labelledby="audience-title">
+      <section class="section" aria-labelledby="audience-title">
         <div class="section-inner">
           <div class="section-heading">
             <p class="eyebrow">For Teams</p>
-            <h2 id="audience-title">适合正在规模化使用 AI 工具的开发团队</h2>
+            <h2 id="audience-title">适合个人开发者与工程团队渐进落地</h2>
           </div>
           <div class="audience-grid">
             <article>
               <h3>个人开发者</h3>
-              <p>把零散的提示词和脚本整理成可复用技能，在不同项目间稳定迁移。</p>
+              <p>把零散的提示词、脚本与工作流说明整理成可版本化技能，在多个项目和工具间稳定复用。</p>
             </article>
             <article>
               <h3>工程团队</h3>
-              <p>沉淀代码审查、测试、发布、排障等团队经验，通过仓库共享。</p>
+              <p>沉淀代码审查、发布、排障等团队实践，通过共享仓库分发并用 <code>feedback</code> 持续迭代。</p>
             </article>
             <article>
-              <h3>平台维护者</h3>
-              <p>用多仓库组合官方、社区与业务技能，让分发、同步和审计有统一入口。</p>
+              <h3>Agent 与平台集成</h3>
+              <p>借助标准 <code>--json</code> 合同、幂等请求回执与 <code>skill-hubd</code> HTTP API，稳健接入自动化编排。</p>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="section articles" aria-labelledby="articles-title">
+      <section class="section muted articles" aria-labelledby="articles-title">
         <div class="section-inner">
           <div class="section-heading">
-            <p class="eyebrow">Read More</p>
-            <h2 id="articles-title">继续了解 Skill-Hub</h2>
+            <p class="eyebrow">Documentation</p>
+            <h2 id="articles-title">深入阅读文档与规范</h2>
           </div>
           <div class="article-list">
-            <a href="../articles/2026-03/04-skill-hub-intro.md">
-              <span>产品介绍</span>
-              <strong>痛点的终结者：Skill-Hub 正式登场</strong>
+            <a href="https://github.com/muidea/skill-hub/blob/master/INSTALLATION.md" target="_blank" rel="noreferrer">
+              <span>安装与升级</span>
+              <strong>安装、多平台二进制、systemd 托管与故障排查指南</strong>
             </a>
-            <a href="../articles/2026-03/05-skill-hub-get-started.md">
-              <span>快速上手</span>
-              <strong>5 分钟上手 Skill-Hub：安装与第一个技能</strong>
+            <a href="https://github.com/muidea/skill-hub/blob/master/docs/Skill-Hub%E5%91%BD%E4%BB%A4%E8%A7%84%E8%8C%83.md" target="_blank" rel="noreferrer">
+              <span>命令规范</span>
+              <strong>完整命令手册、CLI JSON 调用合同与项目登记回执</strong>
             </a>
-            <a href="../articles/2026-03/07-multi-repo.md">
-              <span>架构能力</span>
-              <strong>多仓库：让个人、社区、官方技能协同工作</strong>
+            <a href="https://github.com/muidea/skill-hub/releases" target="_blank" rel="noreferrer">
+              <span>版本发布</span>
+              <strong>查看 GitHub Releases 历史版本变更与预编译发布包</strong>
             </a>
           </div>
         </div>
@@ -311,7 +359,7 @@ skill-hub init</code></pre>
           <p>AI 技能生命周期管理工具。</p>
         </div>
         <div class="footer-meta" aria-label="版本声明和作者信息">
-          <p>内容基线：Skill-Hub 当前文档与命令规范，归档日期 2026-04-22</p>
+          <p>内容基线：Skill-Hub v0.14.2，更新日期 2026-12-07</p>
           <p>作者/维护者：<a href="mailto:rangh@foxmail.com">rangh@foxmail.com</a></p>
         </div>
         <a href="#top">返回顶部</a>

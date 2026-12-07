@@ -1,33 +1,67 @@
 const samples = {
-  install: `curl -s https://raw.githubusercontent.com/muidea/skill-hub/master/scripts/install-latest.sh | bash
+  quickstart: `# 1. 安装
+curl -s https://raw.githubusercontent.com/muidea/skill-hub/master/scripts/install-latest.sh | bash
 
-skill-hub --version
-skill-hub init`,
-  daily: `skill-hub repo add community https://github.com/community/skills.git
-skill-hub repo list
+# 2. 在项目目录初始化并创建首个 skill
+skill-hub init && skill-hub create my-first-skill --description "Project coding guidelines"
 
-skill-hub list
-skill-hub search git
-skill-hub use git-expert
-
-skill-hub apply --dry-run
-skill-hub apply
+# 3. 查看托管状态（首次结果）
 skill-hub status`,
-  service: `skill-hub serve register local --host 127.0.0.1 --port 6600 --secret-key write-secret
-skill-hub serve start local
-skill-hub serve status
+  multirepo: `# 连接已有 Git 技能仓库并同步
+skill-hub init <git-url>
+skill-hub repo sync --json
+skill-hub list
 
-skill-hub push --dry-run --json
-skill-hub serve stop local`
+# 在当前项目启用并应用 skill
+skill-hub use git-expert
+skill-hub apply
+skill-hub status
+
+# 应用到本机全局（Codex / OpenCode / Claude / AGY）
+skill-hub use git-expert --global
+skill-hub apply --global
+
+# 将项目改进安全反馈回默认仓库
+skill-hub feedback --pattern git-expert --dry-run
+skill-hub feedback --pattern git-expert --force
+skill-hub push --dry-run --json`,
+  agent: `# CLI 客户端统一使用 --json，stdout 仅输出单个 JSON 文档
+skill-hub init --json
+skill-hub project register --request-id project-setup-001 --json
+skill-hub project register --query --request-id project-setup-001 --json
+
+# 批量审计与诊断
+skill-hub status --json
+skill-hub pull --json
+skill-hub dedupe . --canonical .agents/skills --json
+skill-hub lint . --paths --project-root "$PWD" --json`,
+  service: `# 启动独立 daemon（默认监听 http://127.0.0.1:5525）
+skill-hubd
+
+# 在 Linux 注册为当前用户的 systemd 服务
+skill-hubd service install --port 5525
+skill-hubd service status
+skill-hubd service restart
+
+# 检查并升级已安装的 skill-hub 与 skill-hubd
+skill-hub upgrade --check
+skill-hub upgrade --yes`
 };
 
 const header = document.querySelector(".site-header");
 const tabs = Array.from(document.querySelectorAll(".code-tab"));
 const codeSample = document.querySelector("#code-sample");
 const copyButton = document.querySelector(".copy-button");
+const copyLabel = copyButton?.querySelector(".copy-label");
 
 function setHeaderState() {
   header?.setAttribute("data-elevated", String(window.scrollY > 12));
+}
+
+function setCopyLabel(text) {
+  if (copyLabel) {
+    copyLabel.textContent = text;
+  }
 }
 
 function setActiveTab(tab) {
@@ -43,9 +77,7 @@ function setActiveTab(tab) {
   });
 
   codeSample.textContent = samples[key];
-  if (copyButton) {
-    copyButton.lastChild.textContent = "复制";
-  }
+  setCopyLabel("复制");
 }
 
 async function copyCode() {
@@ -56,13 +88,13 @@ async function copyCode() {
   const text = codeSample.textContent || "";
   try {
     await navigator.clipboard.writeText(text);
-    copyButton.lastChild.textContent = "已复制";
+    setCopyLabel("已复制");
   } catch {
-    copyButton.lastChild.textContent = "复制失败";
+    setCopyLabel("复制失败");
   }
 
   window.setTimeout(() => {
-    copyButton.lastChild.textContent = "复制";
+    setCopyLabel("复制");
   }, 1600);
 }
 
