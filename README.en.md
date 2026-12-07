@@ -8,72 +8,71 @@
 [![Tests](https://github.com/muidea/skill-hub/actions/workflows/test.yml/badge.svg)](https://github.com/muidea/skill-hub/actions/workflows/test.yml)
 [![Release](https://github.com/muidea/skill-hub/actions/workflows/release.yml/badge.svg)](https://github.com/muidea/skill-hub/actions/workflows/release.yml)
 
-## What It Does
-
-- Manage multiple skill repositories with listing, searching, syncing, and switching the default archive repository.
-- Enable skills in a project and apply them to the standard `.agents/skills/` directory.
-- Check whether project skills match their source repositories, detect local changes made against older versions, and refresh `Outdated` local copies.
-- Feed improved skills from a project back to the default repository; when the workspace version is older than the repository version, feedback is blocked first to prevent stale copies from overwriting newer repository content.
-- Enable managed skills in machine-global agent skills directories for tools such as Codex, OpenCode, and Claude.
-- Support registering existing skills, batch importing, validation, duplicate copy detection, path portability auditing, and refresh audit reports.
-- Provide a standalone `skill-hubd` daemon as the unified local execution entry point for both the CLI and Web management UI.
-- Support checking for and upgrading an installed `skill-hub` binary from GitHub Releases.
-
-## Installation
-
-The one-line install script is recommended:
-
-```bash
-curl -s https://raw.githubusercontent.com/muidea/skill-hub/master/scripts/install-latest.sh | bash
-```
-
-Check the version after installation:
-
-```bash
-skill-hub --version
-```
-
-Existing users can check for and upgrade to the latest Release:
-
-```bash
-skill-hub upgrade --check
-skill-hub upgrade --yes
-```
-
-For more installation methods, environment variables, and troubleshooting, see [INSTALLATION.md](INSTALLATION.md).
+![skill-hub quickstart demo](docs/assets/demo.gif)
 
 ## Quick Start
 
-Initialize inside the project directory where you want to use skills:
+Install, initialize, and see your first managed skill in three steps (zero external dependencies):
 
 ```bash
-skill-hub init
+# 1. Install
+curl -s https://raw.githubusercontent.com/muidea/skill-hub/master/scripts/install-latest.sh | bash
+
+# 2. Initialize workspace & create your first skill in a project
+skill-hub init && skill-hub create my-first-skill --description "Project coding guidelines"
+
+# 3. Check managed status
+skill-hub status
 ```
 
-Sync repositories and search for available skills:
+First result:
+
+```text
+检查技能状态...
+项目路径: ~/my-project
+启用技能数: 1
+
+=== 技能状态 ===
+ID             本地版本    状态
+-------------------------
+my-first-skill 1.0.0   ⚠️ modified
+```
+
+> Already have a Git skills repository? Run `skill-hub init <git-url>` instead. Existing users can upgrade via `skill-hub upgrade --check` / `skill-hub upgrade --yes`. See [INSTALLATION.md](INSTALLATION.md) for all installation methods, environment variables, and troubleshooting.
+
+## What It Does
+
+- **Multi-repository management**: Manage multiple Git skill repositories with listing, searching, syncing, and switching the default archive repository.
+- **Project distribution**: Enable skills in a project and apply them to the standard `.agents/skills/` directory.
+- **Drift detection & refresh**: Compare project copies against source repositories, detect local edits made on older versions, and refresh `Outdated` copies.
+- **Safe feedback loop**: Push improved project skills back to the default repository while blocking stale workspace versions from overwriting newer repository content.
+- **Machine-global skills**: Apply managed skills to machine-global agent skills directories for Codex, OpenCode, Claude, AGY, and more.
+- **Engineering audits**: Register existing skills, batch import, validate structure/links, detect duplicate copies, audit path portability, and generate refresh audit reports.
+- **Standalone daemon & Web UI**: Provide `skill-hubd` as the unified local execution entry point for both the CLI and the built-in Web management UI.
+- **Self-upgrade**: Check for and upgrade installed `skill-hub` and `skill-hubd` binaries from GitHub Releases.
+
+## Common Workflows
+
+### Multi-Repo Sync & Project Usage
 
 ```bash
 skill-hub repo sync --json
 skill-hub list
 skill-hub search git
-```
 
-Enable and apply skills:
-
-```bash
 skill-hub use git-expert
 skill-hub apply
 skill-hub status
 ```
 
-Refresh only a single enabled skill:
+Refresh a single enabled skill:
 
 ```bash
 skill-hub apply --pattern git-expert
 skill-hub status --pattern git-expert
 ```
 
-Feed project improvements back to the default repository:
+### Feed Project Improvements Back
 
 ```bash
 skill-hub feedback --pattern git-expert --dry-run
@@ -81,35 +80,9 @@ skill-hub feedback --pattern git-expert --force
 skill-hub push --dry-run --json
 ```
 
-`feedback` only applies to the standard project workspace `.agents/skills/<id>`. For release-bundled or other batch skill directories, archive them with `import --archive --archive-only` rather than copying files manually into `~/.skill-hub/repositories/.../skills`.
+`feedback` only applies to the standard project workspace `.agents/skills/<id>`. For release-bundled or other batch skill directories, archive them with `import --archive --archive-only` rather than copying files manually into `~/.skill-hub/repositories/.../skills`. If `status` reports `ModifiedAgainstOutdatedRepo`, run `skill-hub apply --pattern <id>` first to refresh to the newer repository version, migrate the necessary edits, and then submit feedback.
 
-If `status` reports `ModifiedAgainstOutdatedRepo`, run `skill-hub apply --pattern <id>` first to refresh to the newer repository version, migrate the necessary edits onto the updated version, and then submit feedback.
-
-## Agent and Automation Usage
-
-CLI clients use `--json` uniformly: stdout emits only a single complete JSON document, progress and diagnostics are written to stderr, and stdin is not read during execution. Callers should capture both streams separately and check the exit code; failures and partial failures preserve `command_error` in the result.
-
-```bash
-skill-hub init --json
-skill-hub project register --request-id project-setup-001 --json
-# Query with the original request ID if the reply was lost
-skill-hub project register --query --request-id project-setup-001 --json
-skill-hub register my-skill --json
-skill-hub import .agents/skills --dry-run --json
-skill-hub status --json
-```
-
-`--json` does not automatically confirm deletions or overwrites; for example, removing a project skill requires `remove <id> --yes --json`. See the [CLI JSON Contract](docs/Skill-Hub命令规范.md#cli-json-调用合同) for the full specification, and the [e2e documentation](tests/e2e/README.md#cli-json-regression-selection) for regression cases and how to run them.
-
-When `pull` encounters uncommitted changes, existing merge conflicts, or commit divergence, it displays the affected files, a diff preview, or both sets of commits directly and exits with a non-zero status without appending Usage. Paths also modified on the remote are only marked as potential conflicts, while existing merge conflicts show their conflict types and diffs separately. Automated callers can inspect the same diagnostics via `command_error.details.pull` from `pull --json`. `pull --force` automatically stashes changes and performs a fast-forward-only pull, returning `stash_ref`; it does not automatically restore local changes, nor does it resolve existing conflicts or commit divergence, and `--force` is not yet supported over the service bridge. See the [pull command](docs/Skill-Hub命令规范.md#413-pull---从远程仓库拉取最新技能) for details.
-
-`project register [path]` explicitly registers an empty project without creating placeholder skills; re-registering an existing project preserves its skill state. Callers must store `--request-id` beforehand: within the same Hub home, repeating the same ID with the same absolute path replays the original receipt without re-executing, whereas the same ID with a different path returns `REQUEST_CONFLICT`. Receipts preserve the original request's `status`, `executed`, `finished`, and `result` (whether a new project was created, created directories, and the skill count at that time), and do not change with subsequent project modifications.
-
-`--query` only reads the original receipt, can be queried from another directory, and does not require the target project or configuration file to still exist. A successful query exits with code 0, and callers must read `status` to determine whether the original request succeeded; if no receipt is found, `REQUEST_NOT_FOUND` is returned. When an abnormal interruption leaves no final receipt, `unknown` is returned with `executed` and `finished` set to `null`, and the same ID will not be re-executed. Receipts are stored under `${SKILL_HUB_HOME:-~/.skill-hub}/project-registrations/`; keep that directory and the original request ID to continue querying (requests unrecorded in v0.13.6 and earlier cannot be queried retroactively). See [Empty Project Registration and Request Receipts](docs/Skill-Hub命令规范.md#42-project-register---空项目登记与请求回执) for the detailed specification.
-
-## Machine-Global Skills
-
-If you want a skill to be globally available to agents on this machine, use `--global`:
+### Machine-Global Skills
 
 ```bash
 skill-hub use git-expert --global
@@ -120,9 +93,9 @@ skill-hub apply --global
 
 `use --global` only records the desired state; `apply --global` refreshes the machine-global agent skills directories.
 
-## Common Workflows
+### Create, Register, Batch Import & Audit
 
-Create a new skill:
+Create and validate a new skill:
 
 ```bash
 skill-hub create my-skill
@@ -152,11 +125,35 @@ skill-hub dedupe . --canonical .agents/skills --json
 skill-hub lint . --paths --project-root "$PWD" --json
 ```
 
-Start the local service:
+## Agent and Automation Usage
+
+CLI clients use `--json` uniformly: stdout emits only a single complete JSON document, progress and diagnostics go to stderr, and stdin is not read during execution. Callers should capture both streams separately and check the exit code; failures and partial failures preserve `command_error` in the result.
+
+```bash
+skill-hub init --json
+skill-hub project register --request-id project-setup-001 --json
+# Query with the original request ID if the reply was lost
+skill-hub project register --query --request-id project-setup-001 --json
+skill-hub register my-skill --json
+skill-hub import .agents/skills --dry-run --json
+skill-hub status --json
+```
+
+- `--json` does not automatically confirm deletions or overwrites (for example, removing a project skill requires `remove <id> --yes --json`). See the [CLI JSON Contract](docs/Skill-Hub命令规范.md#cli-json-调用合同) for the full specification, and the [e2e documentation](tests/e2e/README.md#cli-json-regression-selection) for regression cases.
+- When `pull` encounters uncommitted changes, existing merge conflicts, or commit divergence, it emits diagnostics directly and exits non-zero without appending Usage (also exposed via `command_error.details.pull` under `--json`). `pull --force` stashes local edits and performs a fast-forward-only pull (`--force` is not yet supported over the service bridge). See the [pull command](docs/Skill-Hub命令规范.md#413-pull---从远程仓库拉取最新技能) for details.
+- `project register [path]` explicitly registers an empty project; `--request-id` replays the original receipt for the same path within the same Hub home and returns `REQUEST_CONFLICT` for a different path. `--query` reads receipts across directories (`REQUEST_NOT_FOUND` if missing), stored under `${SKILL_HUB_HOME:-~/.skill-hub}/project-registrations/`. See [Empty Project Registration and Request Receipts](docs/Skill-Hub命令规范.md#42-project-register---空项目登记与请求回执) for details.
+
+## Local Daemon and Web UI
+
+Start the local daemon:
 
 ```bash
 skill-hubd
 ```
+
+By default it listens on `http://127.0.0.1:5525` (`/` serves the read-only skill catalog, `/admin.html` serves the repository and project workspace console):
+
+![skill-hub Web UI](docs/assets/webui.png)
 
 Register the daemon as a current-user systemd service on Linux:
 
