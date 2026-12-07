@@ -31,8 +31,9 @@ function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function normalizeOutput(text, tmpRoot) {
+function normalizeOutput(text, tmpRoot, projectDir) {
   let out = text.replace(/\r\n/g, '\n').trimEnd();
+  out = out.replace(new RegExp(escapeRegExp(projectDir), 'g'), '~/my-project');
   out = out.replace(new RegExp(escapeRegExp(tmpRoot), 'g'), '~');
   return out;
 }
@@ -249,7 +250,12 @@ async function main() {
 
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-hub-demo-'));
   const tmpHubHome = path.join(tmpRoot, '.skill-hub');
-  const projectDir = path.join(tmpRoot, 'my-project');
+  const workspaceParent = path.join(os.tmpdir(), 'workspace');
+  const workspaceParentExisted = fs.existsSync(workspaceParent);
+  const projectDir = path.join(workspaceParent, 'my-project');
+  if (fs.existsSync(projectDir)) {
+    throw new Error(`Clean demo project path already exists: ${projectDir}`);
+  }
   const framesDir = path.join(tmpRoot, 'frames');
   fs.mkdirSync(projectDir, { recursive: true });
   fs.mkdirSync(framesDir, { recursive: true });
@@ -297,7 +303,7 @@ async function main() {
 
     for (const step of steps) {
       const raw = runCLI(skillHubBin, step.args, projectDir, isolatedEnv);
-      step.output = normalizeOutput(raw, tmpRoot);
+      step.output = normalizeOutput(raw, tmpRoot, projectDir);
       console.log(`=== CAPTURED: ${step.cmd} ===`);
       console.log(step.output);
       console.log('');
@@ -460,6 +466,10 @@ async function main() {
     }
     if (daemonProc && !daemonProc.killed) {
       daemonProc.kill('SIGTERM');
+    }
+    fs.rmSync(projectDir, { recursive: true, force: true });
+    if (!workspaceParentExisted) {
+      fs.rmSync(workspaceParent, { recursive: true, force: true });
     }
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }

@@ -47,6 +47,26 @@ svg {
   fill: currentColor;
 }
 
+section[id] {
+  scroll-margin-top: 84px;
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.intro-band a:focus-visible,
+.dark a:focus-visible,
+.dark button:focus-visible,
+.code-panel button:focus-visible,
+.code-panel [tabindex]:focus-visible,
+.site-footer a:focus-visible {
+  outline-color: #93c5fd;
+}
+
 p code,
 li code,
 dd code {
@@ -134,9 +154,15 @@ dd code {
 }
 
 .main-nav a:hover,
+.main-nav a.is-active,
 .header-secondary:hover {
   background: #e9eff5;
   color: var(--ink);
+}
+
+.main-nav a.is-active {
+  color: var(--blue-strong);
+  font-weight: 700;
 }
 
 .header-secondary {
@@ -198,8 +224,28 @@ dd code {
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
-  gap: 40px;
+  grid-template-areas:
+    "main demo"
+    "stats demo";
+  gap: 28px 40px;
   align-items: center;
+}
+
+.hero-main {
+  grid-area: main;
+}
+
+.hero-demo {
+  grid-area: demo;
+  margin: 0;
+}
+
+.hero-stats {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
 }
 
 .eyebrow {
@@ -220,7 +266,7 @@ dd code {
 
 .hero-lead {
   max-width: 560px;
-  margin: 22px 0 0;
+  margin: 20px 0 0;
   color: #233041;
   font-size: 18px;
   line-height: 1.72;
@@ -229,7 +275,7 @@ dd code {
 .hero-actions {
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 26px;
 }
 
 .button {
@@ -268,13 +314,6 @@ dd code {
   background: #fff;
 }
 
-.hero-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 34px 0 0;
-}
-
 .hero-stats div {
   padding: 14px 16px;
   background: rgba(255, 255, 255, 0.84);
@@ -294,10 +333,6 @@ dd code {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.55;
-}
-
-.hero-demo {
-  margin: 0;
 }
 
 .hero-demo-frame {
@@ -382,11 +417,13 @@ dd code {
   margin-bottom: 0;
 }
 
-.section-heading h2 {
+.section-heading h2,
+.webui-copy h2 {
   margin: 0;
-  font-size: clamp(32px, 4.4vw, 52px);
-  line-height: 1.1;
+  font-size: clamp(32px, 4.4vw, 50px);
+  line-height: 1.12;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .section-heading p:not(.eyebrow) {
@@ -404,17 +441,30 @@ dd code {
 
 .start-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-  gap: 32px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-areas:
+    "heading code"
+    "result code";
+  gap: 22px 32px;
   align-items: start;
 }
 
-.start-copy {
-  display: grid;
-  gap: 22px;
+.start-heading {
+  grid-area: heading;
+}
+
+.code-panel {
+  grid-area: code;
+  position: relative;
+  overflow: hidden;
+  background: #111827;
+  border: 1px solid #263345;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
 }
 
 .result-panel {
+  grid-area: result;
   overflow: hidden;
   background: #111827;
   border: 1px solid #263345;
@@ -425,6 +475,7 @@ dd code {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 10px 16px;
   background: #162033;
   border-bottom: 1px solid #263345;
@@ -439,6 +490,7 @@ dd code {
 }
 
 .result-block {
+  min-height: 184px;
   margin: 0;
   padding: 16px 18px;
   overflow: auto;
@@ -446,7 +498,8 @@ dd code {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 13.5px;
   line-height: 1.6;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .feature-grid,
@@ -601,6 +654,7 @@ dd code {
 
 .map-connector {
   display: grid;
+  justify-items: center;
   gap: 8px;
   color: var(--muted);
   font-size: 13px;
@@ -608,9 +662,19 @@ dd code {
 }
 
 .map-connector svg {
-  width: 100%;
   color: var(--ink);
   fill: none;
+}
+
+.map-connector .arrow-h {
+  width: 100%;
+  height: 44px;
+}
+
+.map-connector .arrow-v {
+  display: none;
+  width: 36px;
+  height: 52px;
 }
 
 .map-connector path {
@@ -640,12 +704,6 @@ dd code {
 
 .webui-layout {
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-}
-
-.webui-copy h2 {
-  margin: 0;
-  font-size: clamp(32px, 4.4vw, 52px);
-  line-height: 1.1;
 }
 
 .webui-copy p {
@@ -708,15 +766,6 @@ dd code {
   font-size: 14px;
 }
 
-.code-panel {
-  position: relative;
-  overflow: hidden;
-  background: #111827;
-  border: 1px solid #263345;
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-}
-
 .code-tabs {
   flex-wrap: wrap;
   min-height: 56px;
@@ -745,8 +794,12 @@ dd code {
   background: #263345;
 }
 
+.code-panel-body {
+  position: relative;
+}
+
 .code-block {
-  min-height: 290px;
+  min-height: 332px;
   margin: 0;
   padding: 22px 24px 64px;
   overflow: auto;
@@ -883,13 +936,27 @@ dd code {
     display: none;
   }
 
-  .hero-grid,
+  .hero-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "main"
+      "demo"
+      "stats";
+  }
+
+  .start-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "heading"
+      "code"
+      "result";
+  }
+
   .hero-stats,
   .feature-grid,
   .article-list,
   .audience-grid,
   .two-column,
-  .start-layout,
   .webui-layout,
   .intro-grid,
   .architecture-map {
@@ -897,32 +964,38 @@ dd code {
   }
 
   .hero-content {
-    padding: 44px 0 48px;
+    padding: 40px 0 48px;
   }
 
   .section-heading.compact {
-    margin-bottom: 10px;
+    margin-bottom: 4px;
   }
 
   .map-connector {
-    width: min(260px, 80vw);
-    margin: 0 auto;
-    transform: rotate(90deg);
+    margin: 4px auto;
   }
 
-  .map-connector span {
-    transform: rotate(-90deg);
+  .map-connector .arrow-h {
+    display: none;
+  }
+
+  .map-connector .arrow-v {
+    display: block;
   }
 }
 
 @media (max-width: 640px) {
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
   .site-header {
     min-height: 64px;
     padding: 0 18px;
   }
 
-  .brand span:last-child {
-    display: none;
+  .brand {
+    font-size: 15px;
   }
 
   .header-secondary,
@@ -944,10 +1017,6 @@ dd code {
   .hero-lead {
     font-size: 16px;
     line-height: 1.68;
-  }
-
-  .hero-stats {
-    margin-top: 26px;
   }
 
   .intro-grid {
@@ -991,8 +1060,8 @@ dd code {
   }
 
   .code-block {
-    min-height: 240px;
-    padding: 18px;
+    min-height: 260px;
+    padding: 18px 18px 20px;
     font-size: 13px;
   }
 

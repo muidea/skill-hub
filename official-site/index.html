@@ -9,7 +9,7 @@
       content="Skill-Hub 是面向 AI 编程工具的技能生命周期管理工具，用 Git 管理 Prompt/Script，支持多仓库、项目与本机全局分发、安全闭环反馈、Agent JSON 自动化与本地 Web UI。"
     >
     <meta name="author" content="rangh">
-    <meta name="version" content="official-site v2.0.0">
+    <meta name="version" content="official-site v2.1.0">
     <meta name="theme-color" content="#f7f9fc">
     <link rel="stylesheet" href="./styles.css">
   </head>
@@ -45,7 +45,7 @@
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="hero-content">
           <div class="hero-grid">
-            <div class="hero-copy">
+            <div class="hero-main">
               <p class="eyebrow">v0.14.2 · Prompt / Script / Agent Skill</p>
               <h1 id="hero-title">Skill-Hub</h1>
               <p class="hero-lead">
@@ -66,20 +66,6 @@
                   查看架构
                 </a>
               </div>
-              <dl class="hero-stats" aria-label="Skill-Hub 能力摘要">
-                <div>
-                  <dt>多仓库</dt>
-                  <dd>个人、社区、官方仓库并行同步与归档</dd>
-                </div>
-                <div>
-                  <dt>项目与全局</dt>
-                  <dd>支持项目工作区及 Codex / OpenCode / Claude / AGY</dd>
-                </div>
-                <div>
-                  <dt>CLI + Web UI</dt>
-                  <dd>支持 <code>--json</code> 与 <code>skill-hubd</code> 控制台</dd>
-                </div>
-              </dl>
             </div>
 
             <figure class="hero-demo">
@@ -88,6 +74,21 @@
               </div>
               <figcaption>10 秒主流程：init → create → status</figcaption>
             </figure>
+
+            <dl class="hero-stats" aria-label="Skill-Hub 能力摘要">
+              <div>
+                <dt>多仓库</dt>
+                <dd>个人、社区、官方仓库并行同步与归档</dd>
+              </div>
+              <div>
+                <dt>项目与全局</dt>
+                <dd>支持项目工作区及 Codex / OpenCode / Claude / AGY</dd>
+              </div>
+              <div>
+                <dt>CLI + Web UI</dt>
+                <dd>支持 <code>--json</code> 与 <code>skill-hubd</code> 控制台</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
@@ -100,8 +101,8 @@
           </p>
           <div class="quick-links" aria-label="资源链接">
             <a href="https://github.com/muidea/skill-hub/blob/master/README.md" target="_blank" rel="noreferrer">README (中文)</a>
-            <a href="https://github.com/muidea/skill-hub/blob/master/README.en.md" target="_blank" rel="noreferrer">English</a>
             <a href="https://github.com/muidea/skill-hub/blob/master/INSTALLATION.md" target="_blank" rel="noreferrer">安装指南</a>
+            <a href="https://github.com/muidea/skill-hub/blob/master/docs/Skill-Hub%E5%91%BD%E4%BB%A4%E8%A7%84%E8%8C%83.md" target="_blank" rel="noreferrer">命令规范</a>
             <a href="https://github.com/muidea/skill-hub/releases" target="_blank" rel="noreferrer">Releases</a>
           </div>
         </div>
@@ -109,7 +110,7 @@
 
       <section class="section" id="start" aria-labelledby="start-title">
         <div class="section-inner start-layout">
-          <div class="start-copy">
+          <div class="start-heading">
             <div class="section-heading compact">
               <p class="eyebrow">Quick Start</p>
               <h2 id="start-title">3 步跑通首个受管技能</h2>
@@ -118,13 +119,82 @@
                 已有远程 Git 仓库可直接执行 <code>skill-hub init &lt;git-url&gt;</code>。
               </p>
             </div>
+          </div>
 
-            <div class="result-panel" aria-label="skill-hub status 首次结果示例">
-              <div class="result-header">
-                <span>首次结果 · skill-hub status</span>
-                <code>~/my-project</code>
-              </div>
-              <pre class="result-block">检查技能状态...
+          <div class="code-panel" aria-label="Skill-Hub 快速开始命令">
+            <div class="code-tabs" role="tablist" aria-label="命令示例">
+              <button
+                id="tab-quickstart"
+                class="code-tab active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="code-panel-body"
+                data-code="quickstart"
+              >
+                快速开始
+              </button>
+              <button
+                id="tab-multirepo"
+                class="code-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="code-panel-body"
+                tabindex="-1"
+                data-code="multirepo"
+              >
+                多仓库与全局
+              </button>
+              <button
+                id="tab-agent"
+                class="code-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="code-panel-body"
+                tabindex="-1"
+                data-code="agent"
+              >
+                Agent JSON
+              </button>
+              <button
+                id="tab-service"
+                class="code-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="code-panel-body"
+                tabindex="-1"
+                data-code="service"
+              >
+                本地服务
+              </button>
+            </div>
+            <div id="code-panel-body" class="code-panel-body" role="tabpanel" aria-labelledby="tab-quickstart">
+              <pre class="code-block" tabindex="0"><code id="code-sample"># 1. 安装
+curl -s https://raw.githubusercontent.com/muidea/skill-hub/master/scripts/install-latest.sh | bash
+
+# 2. 在项目目录初始化并创建首个 skill
+skill-hub init &amp;&amp; skill-hub create my-first-skill --description "Project coding guidelines"
+
+# 3. 查看托管状态（首次结果）
+skill-hub status</code></pre>
+              <button class="copy-button" type="button" data-copy-target="code-sample">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V7zm3-1a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6zM7 10a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-1h-4a3 3 0 0 1-3-3v-3H7z"></path>
+                </svg>
+                <span class="copy-label">复制</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="result-panel" aria-label="对应输出示例" aria-live="polite">
+            <div class="result-header">
+              <span id="result-title">首次结果 · skill-hub status</span>
+              <code id="result-context">~/my-project</code>
+            </div>
+            <pre id="result-sample" class="result-block">检查技能状态...
 项目路径: ~/my-project
 启用技能数: 1
 
@@ -132,30 +202,6 @@
 ID             本地版本    状态
 -------------------------
 my-first-skill 1.0.0   ⚠️ modified</pre>
-            </div>
-          </div>
-
-          <div class="code-panel" aria-label="Skill-Hub 快速开始命令">
-            <div class="code-tabs" role="tablist" aria-label="命令示例">
-              <button class="code-tab active" type="button" role="tab" aria-selected="true" data-code="quickstart">快速开始</button>
-              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code="multirepo">多仓库与全局</button>
-              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code="agent">Agent JSON</button>
-              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code="service">本地服务</button>
-            </div>
-            <pre class="code-block" tabindex="0"><code id="code-sample"># 1. 安装
-curl -s https://raw.githubusercontent.com/muidea/skill-hub/master/scripts/install-latest.sh | bash
-
-# 2. 在项目目录初始化并创建首个 skill
-skill-hub init && skill-hub create my-first-skill --description "Project coding guidelines"
-
-# 3. 查看托管状态（首次结果）
-skill-hub status</code></pre>
-            <button class="copy-button" type="button" data-copy-target="code-sample">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V7zm3-1a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6zM7 10a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-1h-4a3 3 0 0 1-3-3v-3H7z"></path>
-              </svg>
-              <span class="copy-label">复制</span>
-            </button>
           </div>
         </div>
       </section>
@@ -257,9 +303,13 @@ skill-hub status</code></pre>
               <span>多仓库配置、默认归档仓库、索引缓存、项目登记回执与全局状态</span>
             </div>
             <div class="map-connector" aria-hidden="true">
-              <svg viewBox="0 0 260 70">
-                <path d="M8 35h244"></path>
-                <path d="m238 21 14 14-14 14"></path>
+              <svg class="arrow-h" viewBox="0 0 260 44">
+                <path d="M8 22h244"></path>
+                <path d="m238 10 14 12-14 12"></path>
+              </svg>
+              <svg class="arrow-v" viewBox="0 0 36 52">
+                <path d="M18 4v42"></path>
+                <path d="m8 36 10 10 10-10"></path>
               </svg>
               <span>use / apply / feedback</span>
             </div>
