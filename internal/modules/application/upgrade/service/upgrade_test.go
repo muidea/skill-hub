@@ -63,6 +63,8 @@ func TestInstallBundledAgentSkillsUsesDedicatedDirectoryOnly(t *testing.T) {
 	agySkillsDir := filepath.Join(tempDir, "agy-skills")
 	agyConfigHome := filepath.Join(tempDir, "agy-config-home")
 	agyHome := filepath.Join(tempDir, "agy-home")
+	workorchSkillsDir := filepath.Join(tempDir, "workorch-skills")
+	workorchHome := filepath.Join(tempDir, "workorch-home")
 	t.Setenv("HOME", tempDir)
 	t.Setenv("SKILL_HUB_AGENT_SKILLS_DIR", dedicatedDir)
 	t.Setenv("CODEX_SKILLS_DIR", codexDir)
@@ -71,6 +73,8 @@ func TestInstallBundledAgentSkillsUsesDedicatedDirectoryOnly(t *testing.T) {
 	t.Setenv("AGY_SKILLS_DIR", agySkillsDir)
 	t.Setenv("AGY_CONFIG_HOME", agyConfigHome)
 	t.Setenv("AGY_HOME", agyHome)
+	t.Setenv("WORKORCH_SKILLS_DIR", workorchSkillsDir)
+	t.Setenv("WORKORCH_HOME", workorchHome)
 
 	count, warnings := installBundledAgentSkills(sourceDir)
 	if count != 1 || len(warnings) != 0 {
@@ -79,7 +83,7 @@ func TestInstallBundledAgentSkillsUsesDedicatedDirectoryOnly(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dedicatedDir, "skill-hub-workflow", "SKILL.md")); err != nil {
 		t.Fatalf("bundled skill was not installed into dedicated directory: %v", err)
 	}
-	for _, dir := range []string{codexDir, opencodeDir, claudeDir, agySkillsDir, agyConfigHome, agyHome, filepath.Join(tempDir, ".gemini")} {
+	for _, dir := range []string{codexDir, opencodeDir, claudeDir, agySkillsDir, agyConfigHome, agyHome, filepath.Join(tempDir, ".gemini"), workorchSkillsDir, workorchHome, filepath.Join(tempDir, ".workorch")} {
 		if _, err := os.Stat(dir); !os.IsNotExist(err) {
 			t.Fatalf("bundled skill installer must not write managed global directory %q: %v", dir, err)
 		}

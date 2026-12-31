@@ -421,6 +421,7 @@ func isolateGlobalAgentEnv(t *testing.T, homeDir string) {
 		"OPENCODE_SKILLS_DIR", "OPENCODE_HOME",
 		"CLAUDE_SKILLS_DIR",
 		"AGY_SKILLS_DIR", "AGY_CONFIG_HOME", "AGY_HOME",
+		"WORKORCH_SKILLS_DIR", "WORKORCH_HOME",
 	} {
 		t.Setenv(key, "")
 	}
@@ -868,6 +869,368 @@ func TestGlobal_AgyMultiAgentModificationGuardAndRemove(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(agySkillsDir, "demo-skill")); !os.IsNotExist(err) {
 		t.Fatalf("removed agy directory should not be recreated, stat err=%v", err)
+	}
+}
+
+func TestResolveAgent_WorkOrchDetectionAndSignals(t *testing.T) {
+	t.Run("does not detect workorch in clean home or regular file at home path", func(t *testing.T) {
+		homeDir := t.TempDir()
+		isolateGlobalAgentEnv(t, homeDir)
+		writeTestConfig(t, homeDir)
+
+		info := ResolveAgent("workorch")
+		if info.Detected || info.Configured || info.Reason != "not_detected" {
+			t.Fatalf("ResolveAgent(workorch) = %+v, want undetected with not_detected", info)
+		}
+		for _, detected := range DetectAgents() {
+			if detected.Name == "workorch" {
+				t.Fatalf("DetectAgents() unexpectedly included workorch: %+v", detected)
+			}
+		}
+
+		if err := os.WriteFile(filepath.Join(homeDir, ".workorch"), []byte("not-a-dir"), 0644); err != nil {
+			t.Fatalf("write file at .workorch path: %v", err)
+		}
+		info = ResolveAgent("workorch")
+		if info.Detected || info.Configured || info.Reason != "not_detected" {
+			t.Fatalf("ResolveAgent(workorch) with regular file at .workorch = %+v, want undetected", info)
+		}
+	})
+
+	t.Run("detects workorch from specific markers, path, and aliases", func(t *testing.T) {
+		tests := []struct {
+			name       string
+			alias      string
+			setup      func(t *testing.T, homeDir string)
+			wantReason string
+			wantConfig bool
+		}{
+			{
+				name:  "skills directory",
+				alias: "workorch",
+				setup: func(t *testing.T, homeDir string) {
+					if err := os.MkdirAll(filepath.Join(homeDir, ".workorch", "skills"), 0755); err != nil {
+						t.Fatalf("mkdir skills: %v", err)
+					}
+				},
+				wantReason: "workorch_skills_dir",
+				wantConfig: true,
+			},
+			{
+				name:  "config toml file",
+				alias: "work-orch",
+				setup: func(t *testing.T, homeDir string) {
+					dir := filepath.Join(homeDir, ".workorch")
+					if err := os.MkdirAll(dir, 0755); err != nil {
+						t.Fatalf("mkdir .workorch: %v", err)
+					}
+					if err := os.WriteFile(filepath.Join(dir, "config.toml"), []byte("defaultMode = \"build\"\n"), 0644); err != nil {
+						t.Fatalf("write config.toml: %v", err)
+					}
+				},
+				wantReason: "workorch_config_file",
+			},
+			{
+				name:  "home directory",
+				alias: "work_orch",
+				setup: func(t *testing.T, homeDir string) {
+					if err := os.MkdirAll(filepath.Join(homeDir, ".workorch"), 0755); err != nil {
+						t.Fatalf("mkdir .workorch: %v", err)
+					}
+				},
+				wantReason: "workorch_home_dir",
+			},
+			{
+				name:  "workorch binary in PATH",
+				alias: "workorch",
+				setup: func(t *testing.T, homeDir string) {
+					binPath := filepath.Join(homeDir, "workorch")
+					if err := os.WriteFile(binPath, []byte("#!/bin/sh\nexit 0\n"), 0755); err != nil {
+						t.Fatalf("write fake workorch binary: %v", err)
+					}
+				},
+				wantReason: "path:workorch",
+			},
+		}
+
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				homeDir := t.TempDir()
+				isolateGlobalAgentEnv(t, homeDir)
+				writeTestConfig(t, homeDir)
+				tt.setup(t, homeDir)
+
+				info := ResolveAgent(tt.alias)
+				wantSkillsDir := filepath.Join(homeDir, ".workorch", "skills")
+				if info.Name != "workorch" || !info.Detected || info.Configured != tt.wantConfig || info.Reason != tt.wantReason || info.SkillsDir != wantSkillsDir {
+					t.Fatalf("ResolveAgent(%s) = %+v, want name=workorch detected=true configured=%v reason=%q skills_dir=%q", tt.alias, info, tt.wantConfig, tt.wantReason, wantSkillsDir)
+				}
+			})
+		}
+	})
+}
+
+func TestResolveAgent_WorkOrchPriorityAndConfigPath(t *testing.T) {
+	homeDir := t.TempDir()
+	isolateGlobalAgentEnv(t, homeDir)
+
+	cfgDir := filepath.Join(homeDir, "custom-workorch-cfg")
+	cfg := &config.Config{
+		WorkOrchConfigPath: cfgDir,
+		MultiRepo: &config.MultiRepoConfig{
+			Enabled:     true,
+			DefaultRepo: "main",
+			Repositories: map[string]config.RepositoryConfig{
+				"main": {Name: "main", Enabled: true},
+			},
+		},
+	}
+	if err := config.SaveConfig(cfg); err != nil {
+		t.Fatalf("save config: %v", err)
+	}
+
+	info := ResolveAgent("workorch")
+	if info.SkillsDir != filepath.Join(cfgDir, "skills") || info.Reason != "config:workorch_config_path" || !info.Detected {
+		t.Fatalf("config dir priority = %+v", info)
+	}
+
+	cfg.WorkOrchConfigPath = "~/.workorch"
+	if err := config.SaveConfig(cfg); err != nil {
+		t.Fatalf("save tilde config: %v", err)
+	}
+	info = ResolveAgent("workorch")
+	if info.SkillsDir != filepath.Join(homeDir, ".workorch", "skills") || info.Reason != "config:workorch_config_path" {
+		t.Fatalf("tilde config priority = %+v", info)
+	}
+
+	explicitSkillsPath := filepath.Join(homeDir, "custom-workorch", "skills")
+	cfg.WorkOrchConfigPath = explicitSkillsPath
+	if err := config.SaveConfig(cfg); err != nil {
+		t.Fatalf("save explicit skills config: %v", err)
+	}
+	info = ResolveAgent("workorch")
+	if info.SkillsDir != explicitSkillsPath || info.Reason != "config:workorch_config_path" {
+		t.Fatalf("explicit skills config priority = %+v, want %q", info, explicitSkillsPath)
+	}
+
+	cfgFilePath := filepath.Join(homeDir, "toml-workorch", "config.toml")
+	cfg.WorkOrchConfigPath = cfgFilePath
+	if err := config.SaveConfig(cfg); err != nil {
+		t.Fatalf("save config.toml path: %v", err)
+	}
+	info = ResolveAgent("workorch")
+	wantTomlSkillsDir := filepath.Join(homeDir, "toml-workorch", "skills")
+	if info.SkillsDir != wantTomlSkillsDir || info.Reason != "config:workorch_config_path" {
+		t.Fatalf("config.toml path priority = %+v, want %q", info, wantTomlSkillsDir)
+	}
+
+	workorchHome := filepath.Join(homeDir, "workorch-home")
+	t.Setenv("WORKORCH_HOME", workorchHome)
+	info = ResolveAgent("workorch")
+	if info.SkillsDir != filepath.Join(workorchHome, "skills") || info.Reason != "env:WORKORCH_HOME" {
+		t.Fatalf("WORKORCH_HOME = %+v", info)
+	}
+
+	workorchSkillsDir := filepath.Join(homeDir, "workorch-skills-direct")
+	t.Setenv("WORKORCH_SKILLS_DIR", workorchSkillsDir)
+	info = ResolveAgent("workorch")
+	if info.SkillsDir != workorchSkillsDir || info.Reason != "env:WORKORCH_SKILLS_DIR" {
+		t.Fatalf("WORKORCH_SKILLS_DIR = %+v", info)
+	}
+}
+
+func TestGlobal_WorkOrchOnlyHostLifecycleAndExternalBackup(t *testing.T) {
+	homeDir := t.TempDir()
+	isolateGlobalAgentEnv(t, homeDir)
+
+	workorchHome := filepath.Join(homeDir, "workorch-home")
+	workorchSkillsDir := filepath.Join(workorchHome, "skills")
+	t.Setenv("WORKORCH_HOME", workorchHome)
+
+	writeTestConfig(t, homeDir)
+	writeRepoSkill(t, homeDir, "main", "demo-skill", "---\nname: demo-skill\nversion: 1.0.0\n---\nHello WorkOrch\n")
+
+	svc := newGlobal(t)
+	useRes, err := svc.EnableSkill("demo-skill", "main", nil, nil)
+	if err != nil {
+		t.Fatalf("EnableSkill on pure WorkOrch host returned error: %v", err)
+	}
+	if strings.Join(useRes.Agents, ",") != "workorch" {
+		t.Fatalf("enabled agents = %#v, want [workorch]", useRes.Agents)
+	}
+
+	// Pre-create an unmanaged conflict directory in WORKORCH_HOME/skills.
+	conflictDir := filepath.Join(workorchSkillsDir, "demo-skill")
+	if err := os.MkdirAll(conflictDir, 0755); err != nil {
+		t.Fatalf("mkdir conflictDir: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(conflictDir, "SKILL.md"), []byte("unmanaged workorch content"), 0644); err != nil {
+		t.Fatalf("write unmanaged SKILL.md: %v", err)
+	}
+
+	conflictResult, err := svc.Apply("", nil, false, false)
+	if err != nil {
+		t.Fatalf("Apply without force returned error: %v", err)
+	}
+	if len(conflictResult.Items) != 1 || conflictResult.Items[0].Status != StatusConflict {
+		t.Fatalf("conflictResult = %+v, want conflict", conflictResult)
+	}
+	if raw, err := os.ReadFile(filepath.Join(conflictDir, "SKILL.md")); err != nil || string(raw) != "unmanaged workorch content" {
+		t.Fatalf("unmanaged skill should remain intact, got %q err=%v", string(raw), err)
+	}
+
+	forcedResult, err := svc.Apply("", nil, false, true)
+	if err != nil {
+		t.Fatalf("Apply with force returned error: %v", err)
+	}
+	if len(forcedResult.Items) != 1 || forcedResult.Items[0].Status != StatusApplied {
+		t.Fatalf("forcedResult = %+v, want applied", forcedResult)
+	}
+	inDirBackups, err := filepath.Glob(filepath.Join(workorchSkillsDir, "*.skill-hub-backup.*"))
+	if err != nil || len(inDirBackups) != 0 {
+		t.Fatalf("workorchSkillsDir must not contain in-place backups, got %#v err=%v", inDirBackups, err)
+	}
+	extBackups, err := filepath.Glob(filepath.Join(homeDir, "backups", "global", "workorch", "demo-skill.*"))
+	if err != nil || len(extBackups) != 1 {
+		t.Fatalf("expected one external backup under backups/global/workorch, got %#v err=%v", extBackups, err)
+	}
+	manifest, err := readManifest(filepath.Join(workorchSkillsDir, "demo-skill", ManifestFileName))
+	if err != nil || manifest.Agent != "workorch" || manifest.SkillID != "demo-skill" {
+		t.Fatalf("manifest = %+v err=%v", manifest, err)
+	}
+
+	status, err := svc.Inspect("demo-skill", nil)
+	if err != nil {
+		t.Fatalf("Inspect returned error: %v", err)
+	}
+	if len(status.Items) != 1 || status.Items[0].Agent != "workorch" || status.Items[0].Status != StatusOK {
+		t.Fatalf("Inspect status = %+v, want workorch synced", status)
+	}
+
+	// Local modification guard.
+	workorchSkillFile := filepath.Join(workorchSkillsDir, "demo-skill", "SKILL.md")
+	if err := os.WriteFile(workorchSkillFile, []byte("---\nname: demo-skill\nversion: 1.0.0\n---\nLocal WorkOrch edit\n"), 0644); err != nil {
+		t.Fatalf("modify WorkOrch skill: %v", err)
+	}
+	modifiedStatus, err := svc.Inspect("demo-skill", nil)
+	if err != nil || len(modifiedStatus.Items) != 1 || modifiedStatus.Items[0].Status != StatusModified {
+		t.Fatalf("modifiedStatus = %+v err=%v, want modified", modifiedStatus, err)
+	}
+	refusedRes, err := svc.Apply("demo-skill", nil, false, false)
+	if err != nil || len(refusedRes.Items) != 1 || refusedRes.Items[0].Status != StatusConflict || refusedRes.Items[0].Reason != "target_modified" {
+		t.Fatalf("refusedRes = %+v err=%v, want conflict/target_modified", refusedRes, err)
+	}
+	if _, err := svc.Apply("demo-skill", nil, false, true); err != nil {
+		t.Fatalf("Apply force resync returned error: %v", err)
+	}
+	if content, err := os.ReadFile(workorchSkillFile); err != nil || !strings.Contains(string(content), "Hello WorkOrch") {
+		t.Fatalf("WorkOrch copy should be resynced after --force, got %q err=%v", string(content), err)
+	}
+	extBackups, err = filepath.Glob(filepath.Join(homeDir, "backups", "global", "workorch", "demo-skill.*"))
+	if err != nil || len(extBackups) != 2 {
+		t.Fatalf("expected 2 external backups under backups/global/workorch, got %#v err=%v", extBackups, err)
+	}
+
+	// Repo update triggers StatusStale and refreshes cleanly without --force.
+	writeRepoSkill(t, homeDir, "main", "demo-skill", "---\nname: demo-skill\nversion: 1.1.0\n---\nHello v1.1\n")
+	staleStatus, err := svc.Inspect("demo-skill", nil)
+	if err != nil || len(staleStatus.Items) != 1 || staleStatus.Items[0].Status != StatusStale {
+		t.Fatalf("staleStatus = %+v err=%v, want outdated", staleStatus, err)
+	}
+	refreshRes, err := svc.Apply("demo-skill", nil, false, false)
+	if err != nil || len(refreshRes.Items) != 1 || refreshRes.Items[0].Status != StatusApplied {
+		t.Fatalf("refreshRes = %+v err=%v, want applied", refreshRes, err)
+	}
+
+	// Nested orphaned manifest detection via default recursive walk.
+	nestedOrphanDir := filepath.Join(workorchSkillsDir, "team", "orphan-skill")
+	if err := os.MkdirAll(nestedOrphanDir, 0755); err != nil {
+		t.Fatalf("mkdir nestedOrphanDir: %v", err)
+	}
+	if err := writeManifest(filepath.Join(nestedOrphanDir, ManifestFileName), Manifest{
+		ManagedBy: "skill-hub",
+		Scope:     "global",
+		Agent:     "workorch",
+		SkillID:   "team/orphan-skill",
+	}); err != nil {
+		t.Fatalf("write nested orphan manifest: %v", err)
+	}
+	afterOrphan, err := svc.Inspect("demo-skill", nil)
+	if err != nil {
+		t.Fatalf("Inspect orphan returned error: %v", err)
+	}
+	if len(afterOrphan.Orphaned) != 1 || afterOrphan.Orphaned[0].SkillID != "team/orphan-skill" {
+		t.Fatalf("Orphaned = %+v, want [team/orphan-skill]", afterOrphan.Orphaned)
+	}
+
+	// Remove cleans both target dir and shared global mirror.
+	removeRes, err := svc.Remove("demo-skill", nil, false)
+	if err != nil || len(removeRes.Items) != 1 || removeRes.Items[0].Status != StatusRemoved {
+		t.Fatalf("removeRes = %+v err=%v, want removed", removeRes, err)
+	}
+	if _, err := os.Stat(filepath.Join(workorchSkillsDir, "demo-skill")); !os.IsNotExist(err) {
+		t.Fatalf("WorkOrch skill dir should be removed, stat err=%v", err)
+	}
+	if _, err := os.Stat(filepath.Join(homeDir, "global", "skills", "demo-skill")); !os.IsNotExist(err) {
+		t.Fatalf("shared global mirror should be removed, stat err=%v", err)
+	}
+	persistedState, err := loadState()
+	if err != nil {
+		t.Fatalf("loadState after remove: %v", err)
+	}
+	if _, exists := persistedState.EnabledSkills["demo-skill"]; exists {
+		t.Fatalf("demo-skill should be removed from enabled_skills: %+v", persistedState.EnabledSkills)
+	}
+}
+
+func TestGlobal_WorkOrchCoexistenceWithOtherAgents(t *testing.T) {
+	homeDir := t.TempDir()
+	isolateGlobalAgentEnv(t, homeDir)
+
+	codexSkillsDir := filepath.Join(homeDir, "codex", "skills")
+	opencodeSkillsDir := filepath.Join(homeDir, "opencode", "skills")
+	claudeSkillsDir := filepath.Join(homeDir, "claude", "skills")
+	agySkillsDir := filepath.Join(homeDir, "agy", "skills")
+	workorchSkillsDir := filepath.Join(homeDir, "workorch", "skills")
+	t.Setenv("CODEX_SKILLS_DIR", codexSkillsDir)
+	t.Setenv("OPENCODE_SKILLS_DIR", opencodeSkillsDir)
+	t.Setenv("CLAUDE_SKILLS_DIR", claudeSkillsDir)
+	t.Setenv("AGY_SKILLS_DIR", agySkillsDir)
+	t.Setenv("WORKORCH_SKILLS_DIR", workorchSkillsDir)
+
+	writeTestConfig(t, homeDir)
+	writeRepoSkill(t, homeDir, "main", "demo-skill", "---\nname: demo-skill\nversion: 1.0.0\n---\nHello All\n")
+
+	svc := newGlobal(t)
+	useRes, err := svc.EnableSkill("demo-skill", "main", nil, nil)
+	if err != nil {
+		t.Fatalf("EnableSkill returned error: %v", err)
+	}
+	if strings.Join(useRes.Agents, ",") != "agy,claude,codex,opencode,workorch" {
+		t.Fatalf("enabled agents = %#v, want [agy claude codex opencode workorch]", useRes.Agents)
+	}
+	if _, err := svc.Apply("", nil, false, false); err != nil {
+		t.Fatalf("Apply returned error: %v", err)
+	}
+
+	removeRes, err := svc.Remove("demo-skill", []string{"workorch"}, false)
+	if err != nil || len(removeRes.Items) != 1 || removeRes.Items[0].Status != StatusRemoved {
+		t.Fatalf("Remove workorch = %+v err=%v, want removed", removeRes, err)
+	}
+	if _, err := os.Stat(filepath.Join(workorchSkillsDir, "demo-skill")); !os.IsNotExist(err) {
+		t.Fatalf("workorch skill dir should be removed, stat err=%v", err)
+	}
+	for _, dir := range []string{codexSkillsDir, opencodeSkillsDir, claudeSkillsDir, agySkillsDir} {
+		if _, err := os.Stat(filepath.Join(dir, "demo-skill", "SKILL.md")); err != nil {
+			t.Fatalf("sibling agent skill dir %q should remain intact: %v", dir, err)
+		}
+	}
+	persistedState, err := loadState()
+	if err != nil {
+		t.Fatalf("loadState after removing workorch: %v", err)
+	}
+	if got := strings.Join(persistedState.EnabledSkills["demo-skill"].Agents, ","); got != "agy,claude,codex,opencode" {
+		t.Fatalf("remaining enabled agents = %q, want agy,claude,codex,opencode", got)
 	}
 }
 

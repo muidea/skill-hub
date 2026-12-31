@@ -740,13 +740,13 @@ func (g *Global) resolveAgents(agentNames []string, requireDetected bool) ([]Age
 
 	agents := DetectAgents()
 	if requireDetected && len(agents) == 0 {
-		return nil, errors.NewWithCode("resolveAgents", errors.ErrInvalidInput, "未检测到可用 agent；请先安装或配置 Codex、OpenCode、Claude 或 AGY 的 skills 目录")
+		return nil, errors.NewWithCode("resolveAgents", errors.ErrInvalidInput, "未检测到可用 agent；请先安装或配置 Codex、OpenCode、Claude、AGY 或 WorkOrch 的 skills 目录")
 	}
 	return agents, nil
 }
 
 func DetectAgents() []AgentInfo {
-	candidates := []string{"codex", "opencode", "claude", "agy"}
+	candidates := []string{"codex", "opencode", "claude", "agy", "workorch"}
 	var agents []AgentInfo
 	for _, name := range candidates {
 		agent := ResolveAgent(name)
@@ -843,6 +843,44 @@ func ResolveAgent(name string) AgentInfo {
 				case commandExists("agy"):
 					info.Detected = true
 					info.Reason = "path:agy"
+				default:
+					info.Detected = false
+					info.Reason = "not_detected"
+				}
+			}
+		}
+	case "workorch":
+		switch {
+		case strings.TrimSpace(os.Getenv("WORKORCH_SKILLS_DIR")) != "":
+			info.SkillsDir = filepath.Clean(strings.TrimSpace(os.Getenv("WORKORCH_SKILLS_DIR")))
+			info.Detected = true
+			info.Reason = "env:WORKORCH_SKILLS_DIR"
+		case strings.TrimSpace(os.Getenv("WORKORCH_HOME")) != "":
+			info.SkillsDir = filepath.Join(filepath.Clean(strings.TrimSpace(os.Getenv("WORKORCH_HOME"))), "skills")
+			info.Detected = true
+			info.Reason = "env:WORKORCH_HOME"
+		default:
+			if cfg, err := config.GetConfig(); err == nil && cfg != nil && strings.TrimSpace(cfg.WorkOrchConfigPath) != "" {
+				info.SkillsDir = resolveWorkOrchConfigSkillsDir(cfg.WorkOrchConfigPath, homeDir)
+				info.Detected = true
+				info.Reason = "config:workorch_config_path"
+			} else if homeDir != "" {
+				workorchDir := filepath.Join(homeDir, ".workorch")
+				skillsDir := filepath.Join(workorchDir, "skills")
+				info.SkillsDir = skillsDir
+				switch {
+				case dirExists(skillsDir):
+					info.Detected = true
+					info.Reason = "workorch_skills_dir"
+				case pathExists(filepath.Join(workorchDir, "config.toml")):
+					info.Detected = true
+					info.Reason = "workorch_config_file"
+				case dirExists(workorchDir):
+					info.Detected = true
+					info.Reason = "workorch_home_dir"
+				case commandExists("workorch"):
+					info.Detected = true
+					info.Reason = "path:workorch"
 				default:
 					info.Detected = false
 					info.Reason = "not_detected"
@@ -1246,6 +1284,8 @@ func normalizeAgentName(name string) string {
 		return "claude"
 	case "agy", "antigravity":
 		return "agy"
+	case "workorch", "work-orch", "work_orch":
+		return "workorch"
 	default:
 		return strings.ToLower(strings.TrimSpace(name))
 	}
@@ -1356,6 +1396,17 @@ func resolveAgyConfigSkillsDir(cfgPath, homeDir string) string {
 	cleaned := filepath.Clean(expandHomePath(cfgPath, homeDir))
 	if filepath.Base(cleaned) == "skills" {
 		return cleaned
+	}
+	return filepath.Join(cleaned, "skills")
+}
+
+func resolveWorkOrchConfigSkillsDir(cfgPath, homeDir string) string {
+	cleaned := filepath.Clean(expandHomePath(cfgPath, homeDir))
+	if filepath.Base(cleaned) == "skills" {
+		return cleaned
+	}
+	if strings.EqualFold(filepath.Base(cleaned), "config.toml") {
+		return filepath.Join(filepath.Dir(cleaned), "skills")
 	}
 	return filepath.Join(cleaned, "skills")
 }

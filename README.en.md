@@ -46,7 +46,7 @@ my-first-skill 1.0.0   ⚠️ modified
 - **Project distribution**: Enable skills in a project and apply them to the standard `.agents/skills/` directory.
 - **Drift detection & refresh**: Compare project copies against source repositories, detect local edits made on older versions, and refresh `Outdated` copies.
 - **Safe feedback loop**: Push improved project skills back to the default repository while blocking stale workspace versions from overwriting newer repository content.
-- **Machine-global skills**: Apply managed skills to machine-global agent skills directories for Codex, OpenCode, Claude, AGY, and more.
+- **Machine-global skills**: Apply managed skills to machine-global agent skills directories for Codex, OpenCode, Claude, AGY, WorkOrch, and more.
 - **Engineering audits**: Register existing skills, batch import, validate structure/links, detect duplicate copies, audit path portability, and generate refresh audit reports.
 - **Standalone daemon & Web UI**: Provide `skill-hubd` as the unified local execution entry point for both the CLI and the built-in Web management UI.
 - **Self-upgrade**: Check for and upgrade installed `skill-hub` and `skill-hubd` binaries from GitHub Releases.

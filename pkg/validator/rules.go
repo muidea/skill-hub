@@ -6,7 +6,7 @@ import (
 )
 
 // Rule 校验规则接口。
-// 遵循标准 SKILL.md 规范，统一适用于 codex、opencode、claude 及 agy（antigravity）等受支持目标。
+// 遵循标准 SKILL.md 规范，统一适用于 codex、opencode、claude、agy（antigravity）及 workorch 等受支持目标。
 type Rule interface {
 	Validate(result *ValidationResult) bool
 	Name() string

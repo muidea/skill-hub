@@ -487,7 +487,7 @@ git push origin feature/amazing-feature
 
 - **双运行时切换**：CLI 命令优先通过 `internal/runtime/remote`（经 `internal/adapters/hubclient`）调用 `skill-hubd` HTTP API；daemon 不可用时回退至 `internal/runtime/local` 显式装配本地能力。
 - **Block 与 Application Module 分层**：资源 owner（`internal/modules/blocks/{project_state,repository}`）与跨能力用例编排（`internal/modules/application/*`）通过 `internal/pkg/*port/` 窄接口和 typed EventHub 合同协作。
-- **本机全局 Agent 目标**：`codex`、`opencode`、`claude`、`agy` 等宿主全局技能目录统一在 `internal/modules/application/global/service/global.go` 中探测、解析和同步。
+- **本机全局 Agent 目标**：`codex`、`opencode`、`claude`、`agy`、`workorch` 等宿主全局技能目录统一在 `internal/modules/application/global/service/global.go` 中探测、解析和同步。
 
 ### 技能引擎
 
@@ -525,7 +525,7 @@ func (m *StateManager) FindProjectByPath(path string) (*spec.ProjectState, error
 项目级工作区统一使用 `.agents/skills/`，不再新增按工具拆分的项目适配器。
 
 #### 扩展本机全局 Agent 目标
-在 `internal/modules/application/global/service/global.go` 中按既有模式扩展（当前支持 `codex`、`opencode`、`claude`、`agy`，参见 `docs/Skill Hub - AGY 专项支持设计文档.md`）：
+在 `internal/modules/application/global/service/global.go` 中按既有模式扩展（当前支持 `codex`、`opencode`、`claude`、`agy`、`workorch`，参见 `docs/Skill Hub - AGY 专项支持设计文档.md` 与 `docs/Skill Hub - WorkOrch 专项支持设计文档.md`）：
 1. 在 `DetectAgents` 的候选列表与探测分支中添加新目标（基于明确的环境变量、配置项、特有目录或可执行文件探测）。
 2. 在 `ResolveAgent` 与名称归一化逻辑中定义目标技能目录解析规则。
 3. 在 `internal/modules/application/global/service/global_test.go` 中补充单元测试，并在 `internal/modules/application/upgrade/service/upgrade_test.go` 中扩展升级隔离断言。

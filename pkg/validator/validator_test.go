@@ -258,3 +258,34 @@ Use this skill for AGY and Antigravity CLI workflows.
 		t.Fatalf("unexpected validation result: valid=%v errors=%+v warnings=%+v", result.IsValid, result.Errors, result.Warnings)
 	}
 }
+
+func TestValidator_ValidateWorkOrchSkillFile(t *testing.T) {
+	tempDir := t.TempDir()
+	skillDir := filepath.Join(tempDir, "workorch-workflow-skill")
+	if err := os.MkdirAll(skillDir, 0755); err != nil {
+		t.Fatalf("mkdir skill dir: %v", err)
+	}
+	skillPath := filepath.Join(skillDir, "SKILL.md")
+	content := `---
+name: workorch-workflow-skill
+description: Standard WorkOrch workflow skill with complete instructions.
+metadata:
+  version: "1.0.0"
+  author: "tester"
+---
+# WorkOrch Workflow Skill
+
+Use this skill for WorkOrch workflows.
+`
+	if err := os.WriteFile(skillPath, []byte(content), 0644); err != nil {
+		t.Fatalf("write SKILL.md: %v", err)
+	}
+
+	result, err := NewValidator().ValidateFile(skillPath)
+	if err != nil {
+		t.Fatalf("ValidateFile() error = %v", err)
+	}
+	if !result.IsValid || len(result.Errors) != 0 || len(result.Warnings) != 0 {
+		t.Fatalf("unexpected validation result: valid=%v errors=%+v warnings=%+v", result.IsValid, result.Errors, result.Warnings)
+	}
+}

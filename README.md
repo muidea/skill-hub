@@ -46,7 +46,7 @@ my-first-skill 1.0.0   ⚠️ modified
 - **项目级分发**：在项目中启用 skill，并统一应用到标准目录 `.agents/skills/`。
 - **状态感知与刷新**：检测项目副本与来源仓库的差异，识别基于旧版本发生的本地修改，并刷新 `Outdated` 本地副本。
 - **安全闭环反馈**：将项目中改进过的 skill 反馈回默认仓库；当工作区版本低于仓库版本时先阻断，避免旧副本覆盖高版本内容。
-- **本机全局管理**：将托管 skill 应用到本机全局 agent skills 目录，服务 Codex、OpenCode、Claude、AGY 等工具。
+- **本机全局管理**：将托管 skill 应用到本机全局 agent skills 目录，服务 Codex、OpenCode、Claude、AGY、WorkOrch 等工具。
 - **工程化审计**：支持已有 skill 登记、批量导入、合规验证、重复副本检测、路径可移植性审计与刷新审计报告。
 - **独立服务与 Web UI**：提供 `skill-hubd` daemon，为 CLI 和本地 Web 管理界面提供统一执行入口。
 - **自升级**：支持从 GitHub Releases 检测和升级已安装的 `skill-hub` 与 `skill-hubd`。

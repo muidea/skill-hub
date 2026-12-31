@@ -508,6 +508,10 @@ func TestInitializeWorkspaceFiles(t *testing.T) {
 					t.Errorf("不应创建.agy目录")
 					return false
 				}
+				if _, err := os.Stat(filepath.Join(cwd, ".workorch")); err == nil {
+					t.Errorf("不应创建.workorch目录")
+					return false
+				}
 				if _, err := os.Stat(filepath.Join(cwd, ".cursorrules")); err == nil {
 					t.Errorf("不应创建.cursorrules")
 					return false

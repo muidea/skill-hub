@@ -1,6 +1,6 @@
 # skill-hub Makefile
 
-.PHONY: build clean test install release release-all lint deps
+.PHONY: build clean test install release release-all lint fmt-check deps
 
 # Version variables (can be overridden)
 VERSION ?= dev
@@ -192,6 +192,15 @@ release-all: clean
 # Create release binaries (backward compatibility)
 release: release-all
 
+# Check formatting
+fmt-check:
+	@unformatted="$$(gofmt -l $$(find . -name "*.go" -not -path "./vendor/*" -not -path "./vendor_bk/*"))"; \
+	if [ -n "$$unformatted" ]; then \
+		echo "gofmt found formatting issues:"; \
+		echo "$$unformatted"; \
+		exit 1; \
+	fi
+
 # Run linting
 lint:
 	@echo "Running gofmt check..."
@@ -227,6 +236,7 @@ help:
 	@echo "  test-e2e-check     - Check Python test environment"
 	@echo "  test-e2e-deps      - Install Python test dependencies"
 	@echo "  test-e2e-clean     - Clean Python test temporary files"
+	@echo "  fmt-check          - Check Go code formatting"
 	@echo "  lint               - Run linting checks"
 	@echo "  install            - Install to /usr/local/bin"
 	@echo "  clean              - Clean build artifacts"
