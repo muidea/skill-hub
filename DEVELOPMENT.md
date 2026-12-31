@@ -79,7 +79,7 @@ skill-hub/
 #### 业务分层
 
 1. **项目本地工作区业务**
-   - `set-target`、`use`、`status`、`apply`、`feedback`
+   - `use`、`status`、`apply`、`feedback`
    - `pull`、`push`
    - `create`、`remove`、`validate`
 
@@ -233,21 +233,31 @@ GOOS=darwin GOARCH=arm64 go build -o dist/skill-hub-darwin-arm64 ./application/s
 
 ```
 internal/
-├── adapter/
-│   ├── cursor/
-│   │   └── adapter_test.go    # Cursor适配器测试
-│   ├── claude/
-│   │   └── adapter_test.go    # Claude适配器测试
-│   └── opencode/
-│       └── adapter_test.go    # OpenCode适配器测试
-├── cli/
-│   └── apply_test.go          # CLI命令测试
+├── clis/skill-hub/
+│   ├── use_test.go                   # use 命令测试
+│   ├── service_mode_test.go          # daemon 优先与本地降级测试
+│   └── output_test.go                # JSON 输出合同与端到端进程测试
+├── adapters/
+│   ├── hubclient/service/
+│   │   └── client_test.go            # HTTP 客户端测试
+│   └── remotesearch/
+│       └── search_test.go            # 远端搜索适配器测试
+├── modules/
+│   ├── blocks/
+│   │   ├── project_state/biz/        # 项目状态 Block 测试
+│   │   └── repository/               # 仓库 Block 测试
+│   └── application/                  # global、httpapi、project_* 等用例测试
+├── runtime/local/
+│   └── runtime_test.go               # 本地运行时装配测试
+├── services/skill-hubd/
+│   └── service_manager_test.go       # daemon 服务管理测试
 ├── engine/
-│   └── manager_test.go        # 技能引擎测试
+│   └── manager_test.go               # 技能引擎测试
 ├── state/
-│   └── manager_test.go        # 状态管理测试
+│   ├── manager_test.go               # 状态管理测试
+│   └── project_registration_test.go  # 项目注册回执测试
 └── template/
-    └── template_test.go       # 模板引擎测试
+    └── template_test.go              # 模板引擎测试
 ```
 
 ### 运行测试
@@ -257,7 +267,7 @@ internal/
 make test
 
 # 运行特定包测试
-go test ./internal/adapter/cursor
+go test ./internal/clis/skill-hub
 go test ./internal/engine
 
 # 运行测试并显示详细信息
@@ -376,10 +386,12 @@ git push origin v1.0.0
 #### 版本文件
 ```bash
 # 版本信息存储在代码中
-internal/clis/skill-hub/version.go
+internal/clis/skill-hub/root.go
+internal/services/skill-hubd/version.go
 
 # 构建时注入版本信息
--ldflags="-X 'github.com/muidea/skill-hub/internal/clis/skill-hub.version=$(VERSION)'"
+-ldflags="-X 'github.com/muidea/skill-hub/internal/clis/skill-hub.version=$(VERSION)' \
+          -X 'github.com/muidea/skill-hub/internal/services/skill-hubd.version=$(VERSION)'"
 ```
 
 ## 贡献指南
@@ -469,24 +481,13 @@ git push origin feature/amazing-feature
 
 ## 架构设计
 
-### 适配器模式
+### 运行时与端口分层
 
-skill-hub 使用适配器模式支持不同的AI工具：
+项目工作区已统一收口到标准 `.agents/skills/<skill-id>/SKILL.md` 目录，不再维护按工具拆分的项目适配器（`internal/adapter/cleanup.go` 仅保留本地备份与临时文件清理 helper）。
 
-```go
-// 适配器接口
-type Adapter interface {
-    Supports(target string) bool
-    Apply(skill *spec.Skill, vars map[string]string) error
-    Remove(skillID string) error
-    Extract(skillID string) (*spec.Skill, error)
-}
-
-// 具体适配器实现
-type CursorAdapter struct { /* ... */ }
-type ClaudeAdapter struct { /* ... */ }
-type OpenCodeAdapter struct { /* ... */ }
-```
+- **双运行时切换**：CLI 命令优先通过 `internal/runtime/remote`（经 `internal/adapters/hubclient`）调用 `skill-hubd` HTTP API；daemon 不可用时回退至 `internal/runtime/local` 显式装配本地能力。
+- **Block 与 Application Module 分层**：资源 owner（`internal/modules/blocks/{project_state,repository}`）与跨能力用例编排（`internal/modules/application/*`）通过 `internal/pkg/*port/` 窄接口和 typed EventHub 合同协作。
+- **本机全局 Agent 目标**：`codex`、`opencode`、`claude`、`agy` 等宿主全局技能目录统一在 `internal/modules/application/global/service/global.go` 中探测、解析和同步。
 
 ### 技能引擎
 
@@ -508,63 +509,31 @@ func (m *SkillManager) LoadAllSkills() ([]*spec.Skill, error)
 
 ```go
 type StateManager struct {
-    projectPath string
+    // 封装文件系统与 ~/.skill-hub/state.json 读写
 }
 
-func (m *StateManager) EnableSkill(skillID string, vars map[string]string) error
-func (m *StateManager) DisableSkill(skillID string) error
-func (m *StateManager) GetEnabledSkills() (map[string]SkillVars, error)
+func (m *StateManager) AddSkillToProjectWithSource(projectPath, skillID, version, sourceRepository string, variables map[string]string) error
+func (m *StateManager) RemoveSkillFromProject(projectPath, skillID string) error
+func (m *StateManager) GetProjectSkills(projectPath string) (map[string]spec.SkillVars, error)
+func (m *StateManager) FindProjectByPath(path string) (*spec.ProjectState, error)
 ```
 
 ## 扩展开发
 
-### 添加新适配器
+### 扩展全局 Agent 目标与内部模块
 
-#### 1. 创建适配器包
-```bash
-mkdir internal/adapter/newtool
-touch internal/adapter/newtool/adapter.go
-touch internal/adapter/newtool/adapter_test.go
-```
+项目级工作区统一使用 `.agents/skills/`，不再新增按工具拆分的项目适配器。
 
-#### 2. 实现适配器接口
-```go
-package newtool
+#### 扩展本机全局 Agent 目标
+在 `internal/modules/application/global/service/global.go` 中按既有模式扩展（当前支持 `codex`、`opencode`、`claude`、`agy`，参见 `docs/Skill Hub - AGY 专项支持设计文档.md`）：
+1. 在 `DetectAgents` 的候选列表与探测分支中添加新目标（基于明确的环境变量、配置项、特有目录或可执行文件探测）。
+2. 在 `ResolveAgent` 与名称归一化逻辑中定义目标技能目录解析规则。
+3. 在 `internal/modules/application/global/service/global_test.go` 中补充单元测试，并在 `internal/modules/application/upgrade/service/upgrade_test.go` 中扩展升级隔离断言。
 
-import (
-    "skill-hub/internal/adapter"
-    "skill-hub/pkg/spec"
-)
-
-type NewToolAdapter struct {
-    // 适配器实现
-}
-
-func (a *NewToolAdapter) Supports(target string) bool {
-    return target == "newtool"
-}
-
-func (a *NewToolAdapter) Apply(skill *spec.Skill, vars map[string]string) error {
-    // 实现应用逻辑
-}
-```
-
-#### 3. 注册适配器
-```go
-// 在 adapter.go 中注册
-func init() {
-    adapter.Register("newtool", func() adapter.Adapter {
-        return &NewToolAdapter{}
-    })
-}
-```
-
-#### 4. 添加测试
-```go
-func TestNewToolAdapter(t *testing.T) {
-    // 测试适配器功能
-}
-```
+#### 新增 Block、Application Module 或协议适配器
+- **资源 owner Block**：放入 `internal/modules/blocks/<name>/`（`biz/`、`pkg/`、`service/`、`module.go`），在 `internal/pkg/<name>port/` 定义窄接口与稳定 DTO。
+- **跨能力 Application Module**：放入 `internal/modules/application/<name>/`；如需暴露 daemon HTTP 接口，在 `internal/modules/application/httpapi/` 注册（由 `daemonapi` 挂载），并在 `internal/adapters/hubclient/` 与 `internal/runtime/remote/` 补充对应调用。
+- **协议适配器**：放入 `internal/adapters/<name>/`。
 
 ### 添加新命令
 
@@ -600,7 +569,7 @@ func NewNewCmd() *cobra.Command {
 
 #### 3. 注册命令
 ```go
-// 在 root.go 中注册
+// 在 internal/clis/skill-hub/root.go 的 init() 中注册
 rootCmd.AddCommand(NewNewCmd())
 ```
 

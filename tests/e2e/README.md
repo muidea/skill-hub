@@ -139,8 +139,7 @@ tests/e2e/
 ├── fixtures/                    # Pytest fixtures
 │   ├── __init__.py
 │   ├── project_fixtures.py     # Project-related fixtures
-│   ├── skill_fixtures.py       # Skill-related fixtures
-│   └── adapter_fixtures.py     # Adapter-related fixtures
+│   └── skill_fixtures.py       # Skill-related fixtures
 ├── data/                        # Test data
 │   └── test_skills/
 │       └── my-logic-skill/     # Test skill template

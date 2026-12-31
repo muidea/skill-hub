@@ -1,5 +1,10 @@
 # skill-hub 技术架构与实现方案设计文档 (v1.3)
 
+> 历史设计记录：
+> 本文档保留为早期 v1.3 架构设计历史记录，不再描述当前实现架构、代码目录或运行形态。
+> 当前已收口为 `skill-hub`（CLI）+ `skill-hubd`（唯一本地 daemon / HTTP API / Web UI 宿主）双进程架构（`skill-hub serve` 已删除）；项目工作区统一采用 `.agents/skills/`，不再使用 Cursor/Claude/OpenCode 适配器文件注入与标记块模型；本机全局技能由 `internal/modules/application/global` 统一管理（支持 `codex`、`opencode`、`claude`、`agy`）。
+> 当前权威规范与代码边界以 [README.md](../README.md)、[DEVELOPMENT.md](../DEVELOPMENT.md)、[Skill Hub 双进程架构收口设计.md](./Skill%20Hub%20双进程架构收口设计.md) 和 [Skill-Hub命令规范.md](./Skill-Hub命令规范.md) 为准。
+
 ---
 
 ## 1. 项目概述 (Project Vision)
@@ -175,7 +180,7 @@ skill-hub/
 | :--- | :--- | :--- |
 | `init` | `skill-hub init [git_url]` | 创建 `~/.skill-hub`，初始化全局配置。如提供了git_url参数，则克隆远程仓库；否则仅进行本地管理。 |
 | `list` | `skill-hub list [--verbose]` | 展示本地库中所有 Skill 的 ID、版本、来源仓库和详细元数据。 |
-| `search` | `skill-hub search <keyword> [--limit <number>]` | 搜索远程技能，支持结果数量限制。CLI 在本地 `serve` 可用时优先通过服务承接远端交互，不可用时回退到本地执行。 |
+| `search` | `skill-hub search <keyword> [--limit <number>]` | 搜索远程技能，支持结果数量限制。CLI 在本地 `skill-hubd` 可用时优先通过服务承接远端交互，不可用时回退到本地执行。 |
 | `create` | `skill-hub create <id>` | 在项目工作区创建一个新技能模板，仅存在于项目本地。 |
 | `remove` | `skill-hub remove <id>` | 从当前项目工作区中移除指定的技能，物理删除项目工作区对应的文件/配置。 |
 | `validate` | `skill-hub validate <id>` | 验证指定技能的项目工作区的文件是否合规。 |

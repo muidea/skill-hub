@@ -1,5 +1,10 @@
 # skill-hub - Claude 专项支持设计文档
 
+> 历史设计记录：
+> 本文档保留为早期 Claude 专项支持的历史设计记录，不再描述当前代码目录或实现模型。
+> 文中引用的 `internal/adapter/claude` 模块、`.clauderc` / `config.json` 标记块（`/* SKILL-HUB BEGIN/END */`）注入与 MCP/JSON 逆向提取模型均已移除或未作为现行模型保留；当前项目工作区统一采用 `<project>/.agents/skills/<skill-id>/SKILL.md`，Claude 本机全局技能目录（`~/.claude/skills/`）已收口至 `internal/modules/application/global/service/global.go` 统一管理。
+> 当前权威实现以 [README.md](../README.md)、[DEVELOPMENT.md](../DEVELOPMENT.md) 和 [Skill Hub 双进程架构收口设计.md](./Skill%20Hub%20双进程架构收口设计.md) 为准。
+
 ## 1. 设计遵循规范 (Compliance)
 本设计必须且完全遵循 skill-hub 核心架构要求：
 *   **Git 驱动**：所有 Claude 指令和工具定义必须版本化存储于 Git。

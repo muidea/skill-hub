@@ -12,7 +12,8 @@
 > - `pull` / `push` 只针对默认仓库，但属于项目工作流的一部分
 > - `create` / `remove` 只针对项目本地工作区，不服务化
 > - `validate` 只校验项目本地工作区内容，但当前实现已支持通过本地 `skill-hubd` 桥接执行
-> - `search` 的目标形态是在本地 `serve` 可用时优先通过服务承接远端交互，不可用时回退到本地执行
+> - `search` 的目标形态是在本地 `skill-hubd` 可用时优先通过服务承接远端交互，不可用时回退到本地执行
+> - 当前 CLI 代码已迁至 `internal/clis/skill-hub/`（替代早期 `internal/cli/`），正文第 5、9 节中的模块拆分与代码示例为早期设计草案，现行双进程与代码边界以 [Skill Hub 双进程架构收口设计.md](./Skill%20Hub%20双进程架构收口设计.md) 为准
 
 ## 1. 概述
 
@@ -489,14 +490,14 @@ internal/multirepo/
 ├── feedback.go         # 反馈处理器（扩展现有功能）
 └── registry.go         # 注册表管理器
 
-internal/cli/
+internal/clis/skill-hub/
 ├── repo.go             # 仓库管理命令
 └── 现有命令扩展（use.go, list.go, search.go, feedback.go等）
 ```
 
 ### 5.4 feedback 命令扩展实现
 ```go
-// internal/cli/feedback.go 扩展
+// internal/clis/skill-hub/feedback.go 扩展
 func runFeedbackWithMultiRepo(skillID string) error {
     // 1. 获取项目状态和技能来源
     stateManager, err := state.NewStateManager()
@@ -1088,7 +1089,7 @@ skill-hub init
 
 #### 9.3.4 init 命令的多仓库扩展实现
 ```go
-// internal/cli/init.go 扩展
+// internal/clis/skill-hub/init.go 扩展
 func runInitWithMultiRepo(args []string, target string) error {
     // ... 现有初始化逻辑 ...
     

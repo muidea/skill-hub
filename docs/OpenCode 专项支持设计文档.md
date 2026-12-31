@@ -1,5 +1,10 @@
 # skill-hub - OpenCode 专项支持设计文档 (v1.0)
 
+> 历史设计记录：
+> 本文档保留为早期 OpenCode 专项支持的历史设计记录，不再描述当前代码目录或实现模型。
+> 文中引用的 `internal/adapter/opencode` 适配器目录、`TargetType` 目标枚举以及从 `instructions.md` 提取反馈的方案均已移除或废弃；当前项目工作区统一采用 `<project>/.agents/skills/<skill-id>/SKILL.md`，OpenCode 本机全局技能目录（`~/.config/opencode/skills/`）已收口至 `internal/modules/application/global/service/global.go` 统一管理。
+> 当前权威实现以 [README.md](../README.md)、[DEVELOPMENT.md](../DEVELOPMENT.md) 和 [Skill Hub 双进程架构收口设计.md](./Skill%20Hub%20双进程架构收口设计.md) 为准。
+
 ## 1. 设计遵循规范 (Compliance)
 本设计完全遵循 skill-hub 核心架构要求：
 *   **Git 驱动**：OpenCode 的技能元数据与指令必须由 Git 仓库统一管理。
